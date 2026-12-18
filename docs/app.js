@@ -1,4 +1,4 @@
-const $ = (id) => document.getElementById(id),
+﻿const $ = (id) => document.getElementById(id),
   esc = (x) =>
     String(x)
       .replaceAll("&", "&amp;")
@@ -25,7 +25,7 @@ const units = [
 const tabs = [
   "◫　學習總覽",
   "☷　課程目錄",
-  "⌘　實作實驗室",
+  "⌘　課堂實作索引",
   "▤　名詞與資源",
   "▱　記憶卡",
   "◎　模擬測驗",
@@ -46,7 +46,7 @@ const ref = (i) =>
           : i === 24
             ? 3
             : i === 25
-              ? 7
+              ? 0
               : i >= 26
                 ? 10
                 : 0
@@ -91,7 +91,7 @@ function go(t) {
         ? "<h1>課程目錄</h1>"
         : "<article>" +
           art +
-          "<div><b>FHIR R4　/　MASTERCLASS</b><h1>醫療資訊交換總複習</h1><p>從一筆門診紀錄出發，串起 28 堂課的觀念與實作。</p>" +
+          "<div><b>FHIR R4　/　MASTERCLASS</b><h1>醫療資訊交換總複習</h1><p>59 份課堂簡報與實作索引，搭配 28 章主題複習。</p>" +
           btn(
             (n ? "繼續複習" : "開始複習") + "　→",
             "chapter(" + i + ")",
@@ -110,7 +110,7 @@ function go(t) {
                 tabs[j].slice(2) +
                 "<small>" +
                 [
-                  "送出請求，讀懂 JSON 回應",
+                  "按簡報編號與頁碼查看原題",
                   "翻卡回想中英文關鍵詞",
                   "隨機抽取 10 題，即時解析",
                 ][k] +
@@ -167,7 +167,7 @@ function go(t) {
     );
   else
     draw(
-      "<h1>教材與來源</h1>" +
+      "<h1>教材與來源</h1><p>章節摘要、速查表和測驗為補充整理。課堂內容請以簡報原頁為準。</p><h2>延伸參考</h2>" +
         join(
           urls,
           (u, i) =>
@@ -176,9 +176,9 @@ function go(t) {
               u,
               [
                 "FHIR R4 4.0.1",
-                "TW Core 1.0.0",
-                "SMART 2.2.0",
-                "CDS Hooks 2.0.1",
+                "TW Core",
+                "SMART App Launch",
+                "CDS Hooks",
                 "Sandbox · 未讀取",
                 "SMART Server · 未讀取",
                 "Validator · 入口",
@@ -190,7 +190,7 @@ function go(t) {
             ) +
             "</p>",
         ) +
-        "<h2>原課簡報 · 59 份</h2>" +
+        "<h2>原課簡報 · 59 份／982 頁</h2>" +
         join(decks, (_, i) => deck(i)),
       9,
     );
@@ -208,29 +208,6 @@ function row(i) {
     "row",
   );
 }
-function deck(i) {
-  return (
-    "<details><summary>" +
-    esc(decks[i][0]) +
-    " · " +
-    decks[i][1] +
-    " 頁</summary>" +
-    (window.slides
-      ? join(
-          slides[i],
-          (p, j) =>
-            "<details><summary>P." +
-            (j + 1) +
-            " " +
-            esc(p.slice(0, 36) || "圖解") +
-            "</summary>" +
-            esc(p.trim() || "請回看原簡報圖解") +
-            "</details>",
-        )
-      : "請回看原檔") +
-    "</details>"
-  );
-}
 function toggle(k, i) {
   let a = state[k];
   if (a.includes(i)) a.splice(a.indexOf(i), 1);
@@ -244,10 +221,9 @@ function hi(x) {
   );
 }
 function chapter(i) {
-  current = i;
+
   let [a, d, t, p, q, r, v] = lessons[i],
-    ex = examples[t] || { resourceType: t },
-    code = json(ex);
+    related = activities.filter(x=>d.split(" ").includes(String(x.i)));
   draw(
     "<b>" +
       units[unit(i)] +
@@ -255,13 +231,11 @@ function chapter(i) {
       pad(i + 1) +
       "</b><h1>" +
       a +
-      '</h1><div class="read"><div><section id="core"><small>本章目標　能回答以下情境題</small><h3>' +
+      '</h1><div class="read"><div><section id="core"><small>補充觀念與自編情境題</small><h3>' +
       esc(q) +
       "</h3><p>" +
       p +
-      "</p><h3>課堂實作與補充</h3><p>" +
-      supplements[i] +
-      "</p><details><summary>揭曉考點與面試答法</summary>" +
+      "</p><details><summary>查看解析</summary>" +
       r +
       "</details>" +
       join(
@@ -273,24 +247,10 @@ function chapter(i) {
           s.split("=")[1] +
           "</div>",
       ) +
-      '</section><h2 id="data">讀懂 ' +
-      t +
-      "</h2>" +
-      link(ref(i), "單元來源") +
-      "　" +
-      link(spec(t), "R4 欄位規範") +
-      "<p>先辨認 resourceType，對照下方欄位的次數與型別。範例為結構節錄，未經 Profile 驗證。</p>" +
-      btn(
-        "複製 JSON",
-        "navigator.clipboard.writeText(document.getElementById('sample').textContent)",
-      ) +
-      '<pre id="sample">' +
-      hi(code) +
-      "</pre>" +
-      snippet(i) +
-      structure(t) +
-      flows(i) +
-      '<h2 id="quiz">章節測驗</h2>' +
+      '</section><h2 id="data">課堂內容</h2>' +
+      (related.length?join(related,activity):'<p>本章以觀念為主，請由下方「回看課堂」閱讀簡報。</p>')+
+      '<h2>補充閱讀 · R4 欄位</h2>'+link(spec(t),t+" 規範")+structure(t)+
+      '<h2 id="quiz">自編章節測驗</h2>' +
       questions(i) +
       '<h2 id="src">回看課堂</h2>' +
       join(d.split(" "), (j) => deck(+j)) +
@@ -311,8 +271,8 @@ function chapter(i) {
         state.fav.includes(i) ? "★ 已收藏" : "☆ 收藏章節",
         "toggle('fav'," + i + ")",
       ) +
-      '<p>本章目錄</p><a href="#core">觀念與情境</a><a href="#data">資源與流程</a><a href="#quiz">章節測驗</a><a href="#src">課堂簡報</a>' +
-      btn("進入實驗室", "lab()") +
+      '<p>本章目錄</p><a href="#core">觀念與情境</a><a href="#data">課堂內容</a><a href="#quiz">章節測驗</a><a href="#src">課堂簡報</a>' +
+      btn("全部課堂實作", "lab()") +
       "</section></div>",
     100 + i,
   );
@@ -353,17 +313,17 @@ function lookup(q) {
     ) + join(Object.keys(fields).sort(), (t) => (hit(t) ? structure(t) : ""));
 }
 $("find").oninput = (e) => {
-  let q = e.target.value.toLowerCase();
+  let q = e.target.value.normalize("NFKC").toLowerCase();
   if (!q) return go(0);
   draw(
-    "<h2>搜尋結果</h2>" +
+    "<h2>搜尋結果</h2>" + join(activities,x=>(x.k+x.title).toLowerCase().includes(q)?activity(x):"") +
       join(bank, (x, k) =>
         (x.q + x.why).toLowerCase().includes(q)
           ? btn(esc(x.q), "chapter(" + x.i + ")", "row")
           : "",
       ) +
       join(lessons, (l, i) =>
-        (l.join() + supplements[i] + terms.filter((e) => e[2] === i).join())
+        (l.join() + terms.filter((e) => e[2] === i).join())
           .toLowerCase()
           .includes(q)
           ? row(i)
@@ -373,7 +333,7 @@ $("find").oninput = (e) => {
         t.toLowerCase().includes(q) ? structure(t) : "",
       ) +
       join(decks, ([a], i) =>
-        (a + (window.slides?.[i] || []).join()).toLowerCase().includes(q)
+        (codes[i]+a + slides[i].join()).normalize("NFKC").toLowerCase().includes(q)
           ? deck(i)
           : "",
       ),
@@ -402,3 +362,4 @@ function flash(i = 0) {
     4,
   );
 }
+

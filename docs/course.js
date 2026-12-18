@@ -13,7 +13,7 @@ const urls = [
 ];
 const lessons =
   `醫院系統如何分工|36 26|Patient|轉診時，掛號與計價由院內系統協調，病歷由臨床端記載。跨院追蹤需要核對身分與紀錄來源。|兩家院所病歷號相同，能直接合併嗎？|不能，先核對發號機構與身分。|HIS=整合院務與臨床作業 EMR=單一機構電子病歷 EHR=跨照護歷程的健康紀錄 DNS=將網域解析為位址
-互通性與網頁基礎|26 27 28 29 30 25 31 32|Observation|把課堂成績計算機改成量測表單。HTML 定義欄位，CSS 控制排版，JavaScript 監聽送出並檢查數字與單位。|兩院都傳 70，為何還不能比較？|缺少測量項目與單位，即使傳輸成功也可能誤讀。|DOM=瀏覽器中的文件節點樹 Bootstrap=提供格線與元件的框架 HTTP=請求與回應協定 Semantic=語意層次
+互通性與網頁基礎|26 27 28 29 30 25 31 32|Observation|B1-8 第 3–11 頁以學生成績計算機示範讀取輸入、轉型、計算、分級、顯示結果與偵錯。|兩院都傳 70，為何還不能比較？|缺少測量項目與單位，即使傳輸成功也可能誤讀。|DOM=瀏覽器中的文件節點樹 Bootstrap=提供格線與元件的框架 HTTP=請求與回應協定 Semantic=語意層次
 從 HL7 v2 到 FHIR|36|Composition|入院通知常用 v2 的 ADT 訊息，出院摘要可用 CDA 文件。FHIR 能查單筆資料，也能封裝完整文件。|收到 XML 就能判定是 CDA 嗎？|不能，XML 只表達結構，還要查根元素、命名空間與文件規範。|ADT=入出轉院訊息 CDA=臨床文件架構 RIM=HL7版本三參考資訊模型 DICOM=醫學影像交換標準
 FHIR 的設計取捨|44 36|CapabilityStatement|先讀伺服器的 GET /metadata，再決定能用哪些資源、搜尋條件與操作。規範定義可能性，部署決定支援範圍。|每台 R4 主機都接受 PATCH 嗎？|不一定，需查 interaction 與 patchFormat。|FHIR=快速健康照護互通資源 REST=以資源介面操作狀態的架構風格 CapabilityStatement=系統能力聲明 R4=本課使用的第四版系列
 資源與動態問卷|6 7 2 3 4|QuestionnaireResponse|用 Vue 的 v-for 走訪題目，v-model 保存輸入。依題型組出 answer.valueString 或 valueBoolean，回應以 linkId 對回原題。|題目重新排序後，還能靠索引配答案嗎？|用 linkId 配對並保留巢狀結構，陣列位置會改變。|Questionnaire=問卷定義 QuestionnaireResponse=填答紀錄 Props=父元件傳入資料 Emit=子元件發送事件
@@ -34,11 +34,11 @@ REST 與後端代理|45 46 39 40 33 0 1 5 8|ServiceRequest|Node.js 用非同步 
 術語綁定與對照|13 34|ConceptMap|院內碼轉標準碼時，先指定來源與目標系統，再用 $translate 檢查 match 和 equivalence。多個候選要保留供判讀。|對照到較廣概念能無損反推嗎？|多個細項可能共用同一大類，需保留原碼及映射版本。|CodeSystem=定義代碼語意 ValueSet=限定可選概念集合 Binding=欄位與值集的綁定 ConceptMap=概念間的方向性對照
 閱讀與發布 IG|12 41 11|ImplementationGuide|從目錄找 Artifacts，確認 Parent 和版本。先讀差異，再看完整規則。SUSHI 產出定義後由 IG Publisher 組成網站。|只讀 Differential 能看到所有繼承欄位嗎？|它聚焦差異，完整展開要看 Snapshot。|IG=實作指引 Differential=相對基底的差異 Snapshot=展開後的結構 Publisher=產製指引網站的工具
 TW Core 閱讀實戰|43 56 57|Patient|進入臺灣核心指引，選 Patient，記下 canonical 與版本。展開 identifier 切片，比對 system、次數及綁定，再拿範例驗證。|meta.profile 寫對就代表通過嗎？|這是符合性宣告，還須檢查資料內容及指定套件版本。|Profile=對基底的具體限制 Slice=切分後的一組元素 Discriminator=區分切片的判別條件 Example=示範實例
-驗證與聯測腳本|52 53 54 55 56 57 58|OperationOutcome|建立測試資料，POST 後記錄 Location，再 GET 比對 identifier 與參照，最後清理測試資料。驗證器先選模組再送合成資料。|201 是否足以證明聯測通過？|它只表示建立成功，還要核對內容、Profile 與腳本斷言。|Track=聯測主題 TestScript=測試腳本 OperationOutcome=操作診斷報告 severity=問題嚴重度
+驗證與聯測腳本|52 53 54 55 56 57 58|OperationOutcome|C1-3 示範讀取與建立資源，C1-4 核對 HTTP 狀態碼與內容。C1-6 說明本機驗證，C1-7 整理交換案例與查詢。|201 是否足以證明聯測通過？|它只表示建立成功，還要核對內容、Profile 與腳本斷言。|Track=聯測主題 TestScript=測試腳本 OperationOutcome=操作診斷報告 severity=問題嚴重度
 SMART 啟動與 OAuth|17 18 19 51|Patient|EHR 啟動帶 iss 和 launch，獨立啟動由 App 選主機並請求情境。用授權碼與 PKCE 換取權杖，fhirclient 的 ready() 接手回呼。|登入信箱後就能讀所有病歷嗎？|登入識別身分，讀取仍受核發範圍、病人情境與伺服器政策限制。|iss=啟動來源FHIR基址 scope=請求的權限範圍 PKCE=授權碼交換證明 ClientCredentials=系統身分授權流程
-CDS Hooks 建議卡|20 21|ServiceRequest|探索服務後由 order-select 送出情境與預取資料。課堂用 total 大於零示範觸發，進階版需核對實際藥碼與狀態。|回傳 create action 就已建單嗎？|卡片是建議，由使用者確認後交給客戶端執行。直接寫入另需授權、去重及稽核。|Discovery=探索服務清單 Prefetch=事先取得的資料 Card=決策支援卡片 Suggestion=可採納的建議
-FHIR FOX 門診交換|50 58|Encounter|依課程倉庫順序，先對應基本資料與就醫，再加生命徵象，最後串接檢驗、報告與處方。把來源欄位、目標路徑和轉碼規則列在一起。|同一病人回診兩次該建立幾筆就醫？|保留一個病人參照與兩次 Encounter，避免把不同次的量測混在一起。|Mapping=來源到目標的對應 FHIRPath=選取資源元素的運算語言 Chaining=沿參照篩選資料 Bundle=資源集合容器
-Gemini 與病人回饋|22 23 24|QuestionnaireResponse|以虛構回饋「等很久，但說明清楚」練習。後端要求模型分列原句與摘要，核對正負意見是否都保留，再由人員審閱。|模型輸出合法 JSON 就能直接存為診斷嗎？|格式不能證明事實，須回查原文、標示不確定性並人工確認。|Prompt=模型任務指令 Hallucination=生成缺乏依據的敘述 Redaction=遮蔽敏感片段 Proxy=代為呼叫上游的服務
-整合專題與驗收|24 50 51 7|QuestionnaireResponse|病人端送出問卷，Node 代理保存原始回覆，AI 產生待審草稿。醫師開啟病歷時以 patient-view 取得相符病人的提示。|模型逾時時，病人填寫內容該怎麼辦？|保存原始回覆並顯示待處理狀態，重試使用同一業務鍵避免重複建檔。|Provenance=資料產生來源 AuditEvent=系統稽核事件 Idempotency=重試不新增額外效果 Timeout=等待超時`
+CDS Hooks 建議卡|20 21|ServiceRequest|A3-5 第 6–9 頁以 patient-view 觸發，預取狀態為 active 的 MedicationRequest。範例只檢查筆數，無法據此判定特定藥物。|回傳 create action 就已建單嗎？|卡片是建議，由使用者確認後交給客戶端執行。直接寫入另需授權、去重及稽核。|Discovery=探索服務清單 Prefetch=事先取得的資料 Card=決策支援卡片 Suggestion=可採納的建議
+B3 門診期末專題|50 51|Encounter|B3 第 2–4 頁從預約、報到、診斷到量測與處方。兩筆 Observation 的 basedOn 都指向同一張 ServiceRequest。第 5 頁起用 Bootstrap、HTML 和 JavaScript 建立表單。|同一病人回診兩次該建立幾筆就醫？|保留一個病人參照與兩次 Encounter，避免把不同次的量測混在一起。|Mapping=來源到目標的對應 FHIRPath=選取資源元素的運算語言 Chaining=沿參照篩選資料 Bundle=資源集合容器
+Gemini 與病人回饋|22 23|Observation|A3-6 討論病人情緒分析的用途與限制。A3-7 第 6–10 頁示範呼叫 Gemini API，更換輸入詞句後觀察輸出。|模型輸出合法 JSON 就能直接存為診斷嗎？|格式不能證明事實，須回查原文、標示不確定性並人工確認。|Prompt=模型任務指令 Hallucination=生成缺乏依據的敘述 Redaction=遮蔽敏感片段 Proxy=代為呼叫上游的服務
+A3-8 自動化預診專題|24|Observation|A3-8 第 5–6、9 頁分成寫入和讀取兩條路徑。病人輸入主訴，後端呼叫 Gemini，將分析結果轉成 Observation 存入 HAPI FHIR。醫師開啟病歷時，CDS 服務查詢該病人的紀錄並依範例條件回傳提示卡。|A3-8 中，醫師端如何取得病人端的分析結果？|CDS 服務依病人 ID 查詢已儲存的 Observation，再依條件回傳卡片。|Provenance=資料產生來源 AuditEvent=系統稽核事件 Idempotency=重試不新增額外效果 Timeout=等待超時`
     .split("\n")
     .map((s) => s.split("|"));
