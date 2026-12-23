@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-Hant-TW" class="screen"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>從三本書到 FHIR｜課堂投影版</title>
+<style>
+:root{--navy:#122f3b;--green:#096454;--pale:#e0f3eb;--gray:#506772;--line:#cedfd9;--paper:#f4f6f3;--gold:#ffc969;--r:15px;--zoom:1;color-scheme:light}
+*{box-sizing:border-box}body{background:var(--paper);color:#18333e;font:calc(clamp(18px,1.39vw,23px)*var(--zoom))/1.65 "Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;margin:0;overflow-wrap:anywhere}
+button,summary,a{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{font:inherit;font-weight:600;font-size:16px;line-height:1.35;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--green)}button:disabled{cursor:default;opacity:.4}button:hover:enabled,summary:hover{background:#e2f2ed;color:#074c44}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d99417;outline-offset:2px}h1,h2,h3,p,pre{margin:0}h1,h2,h3{line-height:1.36}h1{font-size:clamp(26px,2.3vw,40px);letter-spacing:.02em}h2{font-size:1.21em}h3{font-size:1em}small,.small{color:var(--gray);font-size:15px;font-weight:600;line-height:1.5}
+.flex,.between,.cluster,header .wrap{display:flex;align-items:center;gap:10px}.between,header .wrap{justify-content:space-between}.cluster{flex-wrap:wrap}.wrap{width:min(94%,1600px);margin:auto}
+header{position:sticky;top:0;background:#10333e;color:white;z-index:4}header .wrap{min-height:64px;padding:9px 0}header .tag{font-size:14px;letter-spacing:.08em;color:#a2e0d2}header b{font-size:18px;letter-spacing:.025em}header button,.darkbtn{border:1px solid #476470;background:transparent;color:white;white-space:nowrap}header button:hover:enabled,.darkbtn:hover:enabled{background:#285160;color:white}header .forward{background:#a9ebd4;color:#103c3c;border-color:#a9ebd4}header .forward:hover:enabled{background:#cafce9;color:#103c3c}#progress{height:3px;background:#254955}#progress span{display:block;width:0;height:3px;background:#64d3ae}.counter{font:600 16px Consolas,monospace;color:#d0ebe9;white-space:nowrap}.teacher header{background:#482e37}.teacher header .tag{color:#ffdb96}
+#view{padding:clamp(14px,1.6vw,26px) 0 42px}.meta{font-size:15px;letter-spacing:.045em;color:var(--green);font-weight:700;margin-bottom:6px;font-variant-numeric:tabular-nums}.n{font-family:Consolas,monospace;font-weight:600;color:#137963;font-size:1.05em;padding-right:.55em}.speech{border-left:4px solid #54aa8f;padding:5px 0 5px 18px;margin:12px 0 20px;max-width:78em}
+.pair{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;align-items:start}.pair>*,.line>*,.tiles>*{min-width:0}.paper,.lesson,.task,.extra,.private,details.full{border:1px solid var(--line);border-radius:var(--r);background:white;overflow:hidden}.lesson{background:#112e3b;border:0;color:white}.codehead,.exhead{padding:13px 18px;font-weight:700;font-size:16px}.codehead{color:#b9e9de;border-bottom:1px solid #33515b}.codehead .darkbtn{padding:5px 10px;font-size:14px}.codehead span{font-weight:500;color:#c2d3d6;font-size:14px}.src{padding:10px 0;max-height:clamp(315px,49vh,720px);overflow-y:auto;scrollbar-color:#6d979f #132c36}
+code,pre,.mono{font-family:Consolas,"Cascadia Mono","Microsoft JhengHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}.line{position:relative;display:grid;grid-template-columns:2.35em minmax(0,1fr);border:0;border-radius:0;border-left:4px solid transparent;color:#effafa;font-size:1em;line-height:1.56;background:none;text-align:left;padding:6px 12px 6px 0;width:100%;font-weight:500}.line:hover:enabled{color:white;background:#1b414e}.line.active,.line.active:hover:enabled{color:white;background:#22525c;border-left-color:var(--gold)}.line:focus-visible{outline-offset:-3px}.ln{font:normal .82em/1.9 Consolas,monospace;text-align:center;color:#95b8c0;user-select:none}.active .ln{color:#ffe5a4;font-weight:bold}.str{color:#9ae4c3}.fn{color:#ffcd84}.kw{color:#c4bdff}.comment{color:#c0d6dd}.active .str{color:#bdffda}
+.result{border-top:1px solid #40606c;background:#163643}.result summary{color:#d8f1e9;font-weight:600;padding:11px 18px;font-size:16px}.result summary:hover{color:white;background:#234b55}.result pre{color:#153c3b;padding:16px 18px;background:#e0f4ea;line-height:1.55;font-size:.95em;min-height:56px}
+.explain{min-height:250px}.exhead{background:#e1f2ea;color:#135d51}.exhead button{padding:6px 11px;font-size:15px}.exbody{padding:18px 21px 20px}.exbody h2{color:#0d574d;margin-bottom:9px}.example{margin-top:15px;border-top:1px solid #d8e9e2;padding-top:13px;font-size:.96em;color:#284752}.example:before{content:"對照看";display:inline-block;color:#785117;background:#ffedc6;padding:2px 8px;font-size:.79em;border-radius:6px;margin-right:9px;vertical-align:2px;font-weight:700}
+.task{display:flex;align-items:baseline;gap:16px;padding:16px 20px;margin-top:17px;background:#fff8e8;border-color:#efdfba}.task strong{flex-shrink:0;color:#825513}.rest{font-weight:600;color:#14504c;background:#ddf3ec;margin-top:16px;border-radius:10px;padding:12px 18px}.private{margin-top:16px;border-color:#e8c4c6;padding:16px 20px;background:#fff3ef}.private h3{color:#773238;margin-bottom:6px}.private p+p{margin-top:8px}
+.extra{padding:17px 20px;margin-top:16px}.extra .between{flex-wrap:wrap}.extra h3{color:var(--green)}.choice{display:flex;flex-wrap:wrap;gap:6px}.choice button{font-size:.86em;padding:7px 14px}.choice button[aria-pressed=true],.primary{color:white;background:var(--green);border-color:var(--green)}.visual{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center}.visual pre{padding:13px 18px;border-radius:9px;background:#edf5f1;font-size:.93em;color:#153a3a;line-height:1.6}.visual p{padding:5px 0}.visual b{color:var(--green)}
+.full{margin-top:16px}.full summary,.tips summary{padding:13px 18px;color:var(--green);font-weight:600;font-size:.92em}.full article{padding:18px 22px;border-top:1px solid #dce5e1;break-inside:avoid}.full pre{background:#f0f5f3;padding:8px 12px;border-radius:6px;color:#0a5144;margin-bottom:11px}.full p{margin-top:6px}.full p:last-child{color:#45626b;font-size:.94em}
+footer{margin-top:18px}dialog{padding:0;border:0;border-radius:18px;width:min(95vw,1020px);max-height:89dvh;color:#1b3b44;background:var(--paper);font-size:17px}dialog::backdrop{background:#062834ac}.dhead{background:var(--navy);color:white;position:sticky;top:0;padding:13px 22px;z-index:3}.dhead h2{font-size:21px}.dbody{padding:18px 22px}#agenda{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.unit{background:white;border:1px solid var(--line);border-radius:12px;padding:14px}.unit h3{padding:4px 8px 9px;color:#123b42}.unit small{display:block;margin:0 8px 2px;color:var(--green)}.unit button{width:100%;display:flex;gap:13px;text-align:left;border:0;font-weight:500;color:#29444d;padding:8px}.unit button b{color:var(--green)}.unit button[aria-current=true]{background:#e1f2ea;font-weight:700}.tips{border-top:1px solid var(--line);margin-top:6px}.tips summary{padding:12px 0}.tips p{margin-bottom:8px}.tips a{color:var(--green);display:inline-block;margin:0 14px 6px 0}.hints{padding:12px;background:white;border-radius:10px}.helpbar{font-size:15px;color:#546b71}
+@media(min-width:1600px){.line{padding-top:8px;padding-bottom:8px}.exbody{padding:24px}}
+@media(max-width:1100px){.tag,.jump{display:none}.wrap{width:95%}.pair{gap:12px}.line{font-size:.94em}.exhead,.codehead{padding:11px 13px}.exbody{padding:14px}.choice button{padding:7px 10px}.helpbar{display:none}}
+@media(max-width:900px){.pair,.visual{grid-template-columns:1fr}.visual{gap:8px}.line{font-size:1em}.src{max-height:43vh}.brandname{display:none}.wrap{width:94%}.explain{min-height:0}header .wrap{min-height:54px}.speech{margin:10px 0 15px}.meta{flex-wrap:wrap;gap:2px}.exhead{gap:4px}.codehead span{display:none}}
+@media(max-width:650px){#agenda{grid-template-columns:1fr}body{font-size:calc(17px * var(--zoom))}.logo,.wide,.zbtn{display:none}header button{padding:7px 9px;font-size:14px}header .flex{gap:5px}header .wrap{gap:4px}.counter{font-size:14px}.meta{font-size:14px;letter-spacing:0}.task{display:block}.task strong{display:block;margin-bottom:4px}.line{font-size:.91em;grid-template-columns:2em minmax(0,1fr);padding-right:9px}.exhead button{padding:6px 8px;font-size:14px}.exhead .flex{gap:4px}.extra,.dbody,.task{padding:12px 14px}h1{font-size:23px}.extra h3{font-size:18px}.speech{padding-left:11px}.teacher .brandname{display:none}.teacher .tag{font-size:12px;display:block;letter-spacing:0}.teacher #fullscreen{display:none}}
+@media print{header,.pair,footer,summary,.extra button,dialog{display:none!important}body{font-size:12pt;background:white}.full:not([open]){display:none}.full,.private{overflow:visible}}
+
+#findBox{width:min(900px,94vw)}.find input{min-width:0;flex:1;padding:10px 12px;font:inherit;border:1px solid #aac5bd;border-radius:10px}.find button{white-space:nowrap}#quick{margin:14px 0 18px;gap:7px}#quick button{font-family:Consolas,monospace;padding:5px 10px}#matches h3{margin:20px 0 10px;color:#274e53}.found{display:block;width:100%;text-align:left;padding:13px 16px;margin-bottom:8px}.found b{font-size:18px;display:block;margin-right:135px;overflow-wrap:anywhere}.found span{float:right;font-size:14px;font-weight:600;color:#32685b}.found p{font-weight:400;line-height:1.6;margin-top:4px;color:#304c55;clear:both}
+#largeBox{width:min(94%,1350px)}#bigStage .extra{margin:0;padding:28px;border:0;border-radius:0;font-size:clamp(22px,2.1vw,34px)}#bigStage .visual{grid-template-columns:1fr;gap:12px;margin-top:22px}#bigStage pre{font-size:1em;line-height:1.55;padding:22px}#bigStage .expand{display:none}#bigStage h3{width:100%;margin-bottom:7px}
+@media(max-width:1190px){.tag,.jump{display:none}.teacher .brandname{display:none}.teacher .tag{display:inline}}
+@media(max-width:850px){#bigStage .extra{padding:15px;font-size:18px}#bigStage pre{padding:10px}.found span{display:block;float:none}.found b{margin-right:0}.teacher .tag{display:none}.logo,.zbtn,.wide{display:none}header .wrap>div:has(.logo){display:none}header button{padding:7px 9px;font-size:14px}header .flex{gap:4px}}
+@media(max-width:370px){#fullscreen{display:none}}
+
+#moreBtn{background:#ffda8f;color:#193642;border-color:#ffda8f}#moreBtn:hover{background:#ffe8be}
+body.labOn>header,body.labOn>#view{display:none}#lab[hidden]{display:none!important}
+.labEntry{display:block;margin-top:15px;width:100%;padding:14px 17px;text-align:left;background:#def2ea;color:#0d594e;font-size:17px;border-color:#afdbcd}
+#lab{min-height:100vh}.labbar{background:#10333e;color:white;position:sticky;top:0;z-index:7;box-shadow:0 1px 6px #0e2c3019}
+.teacher .labbar{background:#482e37}.labbar .wrap{display:flex;justify-content:space-between;align-items:center;padding:11px 0;gap:9px}
+.labbar .cluster{gap:8px}.labbar button{padding:8px 13px}.labbar b{font-size:18px;letter-spacing:.04em}.labbar .return{color:#cff4e4;border:1px solid #7c9aa0;background:transparent}
+.labbar .return:hover{color:white;background:#2b535d}
+#labnav{display:grid;gap:6px;margin:17px auto 0;grid-template-columns:repeat(9,minmax(0,1fr))}
+#labnav button{text-align:left;line-height:1.35;min-width:0;padding:9px 12px;font-size:16px;background:transparent;color:#285052;border:1px solid #c7dbd4}
+#labnav button b{display:block;font:700 14px Consolas,monospace;color:#217464;margin-bottom:3px}
+#labnav button[aria-current=true]{background:#126a5a;color:white;border-color:#126a5a}#labnav button[aria-current=true] b{color:#c4f2d9}
+#labnav button:not([aria-current=true]):hover{background:#deefe9}
+#labmain{padding:18px 0 48px}#lab .stage{border-radius:15px;background:white;border:1px solid #c5dad3;overflow:hidden}
+#lab .speech{margin-top:9px;margin-bottom:15px}.livehead,.livebody{padding:15px 21px}.livehead{display:flex;gap:13px;align-items:center;justify-content:space-between;color:#0f5147;background:#e2f1eb;flex-wrap:wrap}
+.stamp{padding:5px 12px;background:#fff;color:#3e5c61;border:1px solid #c7dbd4;border-radius:7px;font-size:15px;font-weight:700}
+.stamp.live{background:#0b6957;color:white}.stamp.warn{background:#ffecc6;color:#7b4616}
+#lab .control{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-bottom:13px}
+#lab label{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.92em}
+#lab select,#lab input[type=number]{border-radius:8px;border:1px solid #aec8bd;background:#f9fcfa;color:#173f41;padding:6px 11px;font:inherit}
+#lab input[type=checkbox]{accent-color:#0d6856;width:21px;height:21px}
+#lab button[aria-pressed=true]:not(.line){background:#116859;color:white}
+#lab .endpoint{padding:10px 14px;background:#123541;color:#d7f5ea;border-radius:8px;line-height:1.55;font: .89em/1.55 Consolas,"Microsoft JhengHei",monospace;overflow-wrap:anywhere;white-space:pre-wrap;margin:11px 0}
+.ltwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.ltwo>*{min-width:0}.lbox{padding:16px 18px;border:1px solid #d6e2de;border-radius:12px;background:#f8faf9}
+.lbox strong,#lab .hi{color:#0c6253}.lbox p{margin:6px 0}
+#lab table{border-collapse:collapse;text-align:left;width:100%;font-size:.96em;line-height:1.5;font-variant-numeric:tabular-nums}
+#lab th,#lab td{padding:9px 13px;border-bottom:1px solid #dbe6e1}#lab tr:last-child td{border:0}#lab th{color:#426268;background:#f1f6f4;font-size:.91em}
+#lab tr.hot td{color:#8b4813;background:#fff5df}#lab .attention{padding:11px 14px;color:#084c44;background:#e0f3eb;border-radius:9px;margin-top:12px}
+#lab .labwarn{background:#fff0d2;color:#674317;border-radius:8px;padding:12px 15px;margin:0 0 13px}
+#lab .mini{color:#456265;font-size:.86em;margin:10px 0 3px}#lab .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:12px 0}
+#lab .flow>div{background:#f1f6f3;padding:11px 15px;flex:1;min-width:145px;border-radius:10px}
+#lab .flow b{display:block;color:#115e50;font:700 1.36em/1.25 Consolas,"Microsoft JhengHei",monospace}
+#lab .flow small{font-weight:500}.lbox pre,#lab .sample{font-size:.91em;color:#183945;line-height:1.6;background:#eff5f2;border-radius:9px;padding:12px 15px;margin:8px 0}
+#lab .bar{display:block;height:11px;background:#e1ece7;border-radius:12px;position:relative;margin:5px 2px;min-width:78px}
+#lab .bar i{position:absolute;background:#108375;border-radius:12px;height:100%;min-width:2px}
+#lab .hot .bar i{background:#d6923b}.joinpath{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:15px 0}
+.joinpath>b{text-align:center;color:#0c6356}.joinpath code{display:block;color:#17384a}
+#lab .codebar{margin:21px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.codebar h3{margin-right:6px}
+#lab .exbody h2{font-size:1.08em}#lab .explain{min-height:auto}
+#lab .xcode{max-height:405px}#lab .lineswitch{margin-left:auto}
+#lab .subhead{color:var(--green);font-size:16px;margin-top:14px}
+#lab a{color:#146960}#lab .darkbtn{color:#efffff}#lab .nextlink{margin-top:13px}
+#lab .codehead span{font-size:15px}#lab .task{margin-top:12px}.labbar .corebrand{font-size:14px;color:#ace6d3}
+#lab footer{gap:8px}#lab footer button{max-width:49%;text-align:left}
+@media(max-width:1330px){header .jump{display:none}}
+@media(max-width:1040px){.mwide{display:none}#labnav{grid-template-columns:repeat(5,minmax(0,1fr))}#labnav button{padding:7px;font-size:14px}#labnav button b{display:inline;margin-right:5px}.labbar .corebrand{display:none}.labbar .wrap{flex-wrap:wrap}.labbar b{font-size:16px}}
+@media(max-width:900px){.ltwo{grid-template-columns:1fr}.labbar .zbtn{display:none}.livehead,.livebody{padding:12px 15px}.labbar b{display:none}#lab .joinpath{grid-template-columns:1fr}.labbar button{font-size:14px;padding:7px}.labbar .cluster{gap:5px}#lab .flow>div{min-width:110px}}
+@media(max-width:700px){#labnav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:11px}#labnav button{font-size:13px;padding:7px 4px;text-align:center}#labnav button b{font-size:12px;margin-right:4px}#labmain{padding:11px 0 28px}#lab th,#lab td{font-size:.89em;padding:7px 5px}#lab .barcol,#lab .lineswitch,#lab .fsbtn{display:none}#lab .flow>div{min-width:0;padding:10px}#lab .flow b{font-size:1.1em}#lab .flow small{font-size:13px}#lab .livebody{padding:10px}#lab .lbox{padding:11px}#lab .meta{font-size:13px}#lab .control{gap:8px}#lab .control button,#lab .control label{font-size:15px}#lab .exhead{gap:3px}#lab .exhead button{font-size:14px}.labbar .wrap{gap:3px}.labbar .return{font-size:13px}.labbar button{padding:7px 6px}}
+@media(max-width:510px){header #fullscreen{display:none}header .flex{gap:3px}header button{padding:7px}header .wrap{width:97%;gap:3px}}
+@media(max-width:359px){header #lookup{display:none}.labbar #labfull{display:none}#labnav button b{display:block}.labbar .wrap{justify-content:center}}
+
+
+</style></head><body>
+<header><div class="wrap">
+<div class="flex"><svg class="logo" aria-hidden="true" width="30" height="29" viewBox="0 0 30 29" fill="none"><rect x="1" y="4" width="6" height="22" rx="1" fill="#9be5ca"/><rect x="9" y="1" width="6" height="25" rx="1" fill="#f4fffa"/><rect x="17" y="6" width="6" height="21" rx="1" fill="#ffcc7a" transform="rotate(-16 17 6)"/><path d="M2 20h4M10 6h4" stroke="#10333e" stroke-width="2"/></svg><b class="brandname">Python × FHIR</b><span class="tag">課堂投影版</span></div>
+<nav class="flex"><button id="menu" onclick="openMenu()">☰ 目錄</button><button id="moreBtn" onclick="lab.open()" aria-label="延伸實作">延伸<span class="mwide">實作</span></button><button id="lookup"  onclick="showFind()">查語法</button><button class="jump" onclick="go(8)">09 迴圈</button><button class="jump" onclick="go(14)">15 解析器</button><button class="zbtn" onclick="zoom(-1)" title="縮小文字" aria-label="縮小文字">A−</button><button class="zbtn" onclick="zoom(1)" title="放大文字" aria-label="放大文字">A＋</button><button id="fullscreen" onclick="full()">全螢幕</button></nav>
+<nav class="flex"><button id="prev" onclick="go(i-1)" aria-label="上一格">←<span class="wide"> 上一格</span></button><span class="counter" id="count"></span><button id="next" class="forward" onclick="go(i+1)" aria-label="下一格"><span class="wide">下一格 </span>→</button></nav>
+</div><div id="progress"><span></span></div></header>
+<section id="lab" hidden aria-label="延伸實作"></section><main id="view" class="wrap"></main>
+<dialog id="menuBox" aria-label="課程目錄">
+<div class="dhead between"><h2>從三本書到 FHIR 病人清單</h2><button class="darkbtn" onclick="closeMenu()">關閉 ×</button></div>
+<div class="dbody">
+<p>請在 Colab 開啟「02_學生跟做版.ipynb」副本，對照格號操作。網頁顯示事先執行的範例，實際改程式、跑結果和下載 Excel 都在 Colab 完成。全程使用虛構資料。</p>
+<div class="cluster" style="margin-top:12px"><button onclick="go(0)">回到第 01 格</button><button onclick="go(8)">09・for</button><button onclick="go(14,1)">15・html.parser</button><button onclick="go(22,8)">23・Bundle</button><button onclick="go(24)">25・Excel</button></div>
+<button class="labEntry" onclick="closeMenu();lab.open()">延伸實作　換網站、天氣看板與 FHIR 公開站　→</button><div id="prep"></div>
+<div id="agenda"></div>
+<div class="hints">課程共 180 分鐘，01:20 至 01:30 休息。按 ← → 換程式格，按 ↑ ↓ 逐行閱讀，按 M 開啟目錄。投影時可用瀏覽器縮放或上方 A＋ 放大文字。</div>
+<details class="tips"><summary>延伸閱讀與文件</summary>
+<a href="https://docs.python.org/3/tutorial/datastructures.html" target="_blank" rel="noopener">Python 資料結構</a><a href="https://docs.python.org/3/library/html.parser.html" target="_blank" rel="noopener">內建 HTML 解析器</a><a href="https://beautiful-soup-4.readthedocs.io/en/latest/#specifying-the-parser-to-use" target="_blank" rel="noopener">Beautiful Soup 解析器選擇</a><a href="https://requests.readthedocs.io/en/latest/user/quickstart/" target="_blank" rel="noopener">Requests</a><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html" target="_blank" rel="noopener">pandas 選列</a><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_excel.html" target="_blank" rel="noopener">Excel 輸出</a><a href="https://hl7.org/fhir/R4/patient.html" target="_blank" rel="noopener">FHIR R4 Patient</a><a href="https://hl7.org/fhir/R4/bundle.html" target="_blank" rel="noopener">FHIR R4 Bundle</a>
+</details></div></dialog>
+<dialog id="findBox" aria-label="查找程式和名詞"><div class="dhead between"><h2>查程式與名詞</h2><button class="darkbtn" onclick="$('findBox').close()">關閉 ×</button></div>
+<div class="dbody">
+<div class="flex find"><input type="search" aria-label="輸入程式或中文關鍵字" id="query" placeholder="輸入 html.parser、縮排、get、loc…" oninput="runFind()"><button onclick="$('query').value='';runFind();$('query').focus()">清除</button></div>
+<div class="cluster" id="quick"></div><div id="matches"></div></div></dialog>
+<dialog id="largeBox" aria-label="放大示範"><div class="dhead between"><h2 id="largeName"></h2><button class="darkbtn" onclick="$('largeBox').close()">回到程式 ×</button></div><div id="bigStage"></div></dialog>
+
+<script>
+'use strict'
+const [units,steps]=[[{"time":"00:00–00:15","name":"開啟第一個程式格","goal":"讓每個人改一個值，親眼看到輸出跟著變。"},{"time":"00:15–00:40","name":"一本書和一個書架","goal":"先知道一筆資料長什麼樣，再用索引和鍵取值。"},{"time":"00:40–01:05","name":"讓 for 逐本取資料","goal":"拆開 for 的賦值過程，分清楚缺少鍵、None 和預設文字。"},{"time":"01:05–01:20","name":"加入價格條件","goal":"理解比較結果和縮排，保留符合預算的書。"},{"time":"01:30–02:05","name":"從網頁找回三本書","goal":"先用固定 HTML 學會定位，再讓老師示範真的 GET 一次。"},{"time":"02:05–02:20","name":"用 pandas 整理書籍","goal":"把同一批字典轉成表格，再用學過的條件找書。"},{"time":"02:20–02:40","name":"用熟悉的 FHIR 練習巢狀資料","goal":"從 Patient 取姓名，再從 Bundle 整理多筆虛構病人。"},{"time":"02:40–03:00","name":"交付和驗收","goal":"下載 Excel，讓學生用自己的話解釋一行程式。"}],[{"n":"01","u":0,"time":"00:00–00:06","m":6,"name":"先印一句話","say":"今天要做出一本 Excel 活頁簿，一張表放三本書，另一張放兩位虛構病人。請先在 Colab 開啟學生版，用「檔案 → 儲存副本到雲端硬碟」保留自己的副本。找到第 01 格，按左邊的 ▶。","src":"print(\"今天從三本書開始\")","output":"今天從三本書開始","action":"把引號裡換成自己的組別，再按一次 ▶。","focus":1,"explain":[["讓 Python 把一句話顯示出來","print 是 Python 內建的顯示工具，我們把它叫做「函式」。括號表示請它開始工作，裡面放要顯示的東西。兩個半形雙引號標出文字的起點和終點，這段文字叫字串。","程式裡有引號，畫面只會印出「今天從三本書開始」。改字後要再執行一次。"]],"mode":"core"},{"n":"02","u":0,"time":"00:06–00:11","m":5,"name":"把文字取個名字","say":"剛才我們把文字直接放進 print。這次先把一本書的名稱記下來。請從等號右邊讀起，右邊的文字叫做 Python 起步，左邊的 title 是稍後拿到它的名字。","src":"title = \"Python 起步\"\nprint(title)\nprint(\"title\")","output":"Python 起步\ntitle","action":"只改第一行的書名，例如改成「網頁實作」，觀察哪一行輸出跟著變。","focus":1,"explain":[["把書名記在 title 這個名字下","先讀等號右邊。引號裡是一段文字。再看左邊，title 是我們取的變數名。單一等號叫賦值，意思是讓左邊的名字指向右邊的值。","就像替文字貼上 title 的標籤。這一行只記下資料，還沒有印出來。"],["讀取變數記住的內容","括號裡的 title 沒有引號，Python 會先找這個名字目前指向什麼，再交給 print 顯示。","title → Python 起步。若還沒執行上一行，Python 可能找不到這個名字。"],["直接印出五個英文字母","這次有引號，Python 把裡面的字照原樣交給 print。即使第一行換了別的書名，這一行仍然印出 title。","比較 print(title) 和 print(\"title\")，差別只在那一對引號。"]],"mode":"core"},{"n":"03","u":0,"time":"00:11–00:15","m":4,"name":"數字和文字的差別","say":"接著看價格。同樣寫 18，外面有沒有引號會決定加號做的事。等一下從網頁抓到的價格也是文字，所以這一步會直接用到。","src":"print(18 + 2)\nprint(\"18\" + \"2\")\nprint(float(\"18.50\"))","output":"20\n182\n18.5","action":"把前兩行的 2 都換成 3，注意保留第二行的引號。","focus":1,"explain":[["兩個整數相加","18 和 2 都沒有引號，是整數。Python 先算好括號裡的加法，再請 print 顯示結果。","18 + 2 → 20"],["兩段文字接起來","兩邊都加了引號，所以現在是兩個字串。字串之間的加號會把右邊接到左邊後面，中間不會自動留空格。","\"18\" + \"2\" → \"182\"。print 印出來時會拿掉外面的引號。"],["把像數字的文字轉成數字","有兩層括號，從裡面讀。float 會把能表示數字的字串轉成浮點數，也就是可表示小數的數值。外面的 print 再把它顯示出來。","文字 \"18.50\" → 數字 18.5。最右邊的 0 省略了，金額一樣。"]],"mode":"core"},{"n":"04","u":1,"time":"00:15–00:22","m":7,"name":"一本書用一個字典","say":"先不要寫迴圈。想像我拿著一張書籍資料卡，上面填好三個欄位。title 下面是書名，price 是價格，stars 是星等。在 Python 裡，這種把欄位名稱配上資料的寫法叫字典。","src":"book = {\"title\": \"Python 起步\", \"price\": 18.50, \"stars\": 4}\nprint(book)\nprint(book[\"price\"])","output":"{'title': 'Python 起步', 'price': 18.5, 'stars': 4}\n18.5","action":"先指著第一行的 price，再把最後一行的 \"price\" 換成 \"stars\"。","focus":3,"explain":[["一個字典裝一本書","一對大括號包住一本書的資料。冒號左邊叫鍵，可以想成欄位名稱，右邊是值。逗號隔開三組資料。book 是整個字典的名字。","title 對應文字 \"Python 起步\"，price 對應小數 18.50，stars 對應整數 4。"],["看整張資料卡","只寫 book 就會拿到整個字典。print 會連同大括號、鍵和值一起印出，所以畫面不只有書名。","字典印出來時，文字周圍可能顯示單引號。這和建立時用雙引號表示同一段文字。"],["用鍵取出一個值","在字典後面接方括號，裡面指定要找的鍵。Python 找到 \"price\" 後，把冒號右邊的值交給 print。","book → 這本書的完整資料。book[\"price\"] → 18.5。"]],"mode":"core"},{"n":"05","u":1,"time":"00:22–00:28","m":6,"name":"判斷可以取哪些欄位","say":"我現在讓 item 和 book 都指向同一本書。請看，取欄位的寫法還是一樣。字典有哪些欄位，由建立字典時放進去的鍵決定。變數名稱給寫程式的人閱讀。","src":"item = book\nprint(item.keys())\nprint(item[\"title\"])\nprint(item[\"stars\"])","output":"dict_keys(['title', 'price', 'stars'])\nPython 起步\n4","action":"加一行 print(item[\"price\"])，再執行這個程式格。","focus":1,"explain":[["替同一筆資料再取一個名字","等號右邊的 book 已經指向一本書。我們現在讓 item 也指向那個字典。原本的 book 還能使用，這一步沒有複製出第二本書。","此時從 item 或 book 讀取價格，拿到的都是同一個欄位。"],["把可用的鍵列出來","點號表示向前面的物件找功能。字典自帶的 keys 這種功能叫方法。小括號表示執行它，這裡不必再給資料。外面的 print 會顯示所有鍵。","看到 dict_keys 以及 title、price、stars，就知道可以用哪些名字取值。大小寫要相同。"],["換了變數名，鍵還是一樣","item 指向剛才的字典。方括號裡的 \"title\" 是建立字典時寫下的鍵，Python 用這個鍵找到書名。","item[\"title\"] → Python 起步。若改成 \"TITLE\"，這本書沒有這個鍵，會出現 KeyError。"],["同一本書，這次取星等","把方括號中的鍵換成 \"stars\"。我們指定了這次要讀的欄位，所以同一個 item 也能拿到星等。","item[\"stars\"] → 4。讀取其中一欄不會把其他欄位刪掉。"]],"mode":"core"},{"n":"06","u":1,"time":"00:28–00:35","m":7,"name":"三本書放在一個清單","say":"現在把三張書卡排成一列。最外面是方括號，裡面每一對大括號都是一本書。整排叫 shelf，意思是書架。今天我們就一直用這三本書，不用中途換例子。","src":"shelf = [\n    {\"title\": \"Python 起步\", \"price\": 18.50, \"stars\": 4},\n    {\"title\": \"網頁實作\", \"price\": 32.00, \"stars\": 5},\n    {\"title\": \"FHIR 圖解\", \"price\": 24.00, \"stars\": 3}\n]\nprint(len(shelf))\nprint(shelf[0])","output":"3\n{'title': 'Python 起步', 'price': 18.5, 'stars': 4}","action":"把最後一行的 0 換成 1，再換成 2。保留上面三筆原始資料。","focus":1,"explain":[["先放一個書架","shelf 是我們取的名字。等號右邊開了一個方括號，表示要建立有順序的清單。等到第 5 行的右方括號，這份清單才寫完。","清單用 [ ]，字典用 { }。這裡是外面一份清單，裡面三個字典。"],["第一個位置放第一本書","這對大括號內有書名、價格、星等。內部逗號分開欄位，右大括號外的逗號分開兩本書。Python 從位置 0 開始數。","shelf[0] → Python 起步的整筆資料"],["第二個位置放第二本書","又出現一對新的大括號，所以這是另一本書。這三個鍵可以跟第一本相同，因為它們各自住在不同的字典裡。","shelf[1] → 網頁實作的整筆資料。32.00 是價格，5 是星等。"],["第三個位置放第三本書","這是最後一筆。它在位置 2，price 和 stars 分別是 24.00 和 3。最後一筆後面的逗號可以省略。","shelf[2] → FHIR 圖解的整筆資料"],["收起最外面的方括號","這個右方括號和第 1 行配成一對。到這裡，三本書才一起交給 shelf。前面幾行往右排是為了看清楚層次。","共 3 本，位置依序是 0、1、2。"],["數清單裡有幾筆","len 是 length 的縮寫，會回傳最外層清單中有幾個項目。先算 len(shelf)，再把結果交給 print。","三個字典算三筆。每本書裡的三個欄位不會另外算進去。"],["從位置 0 拿出一本書","現在方括號接在 shelf 後面，表示從現有清單選一個位置。拿到的是整本書，所以能看到三組鍵和值。","第一本的位置是 0，最後一本的位置是 2。寫 shelf[3] 會超出範圍。"]],"mode":"core"},{"n":"07","u":1,"time":"00:35–00:40","m":5,"name":"先挑一本，再挑一欄","say":"請用手指從左往右讀。先找到書架，接著用 1 拿第二本書。手上已經有一整本書的資料了，才用 price 找出價格。最後一行把前兩個動作寫在一起。","src":"second = shelf[1]\nprint(second)\nprint(second[\"price\"])\nprint(shelf[1][\"price\"])","output":"{'title': '網頁實作', 'price': 32.0, 'stars': 5}\n32.0\n32.0","action":"動手做 1　用一行程式印出第三本書的星等。","focus":4,"explain":[["先把第二本書拿出來","先用數字 1 在清單裡找第二筆。拿出來的是一個字典，現在讓 second 指向這個字典。","shelf 是整個書架，second 是書架上的其中一本。"],["檢查拿到的整筆內容","先把 second 印出來，看清楚大括號裡有哪些鍵。這樣下一步就知道要找哪個字。","畫面中有「網頁實作」、32.0 和 5。"],["接著用欄位名稱找價格","現在手上是字典，可以用文字鍵 \"price\" 取出價格。外層 print 只收到一個數字。","second[\"price\"] → 32.0"],["把剛才兩步接起來","相連的方括號由左往右讀。第一對用位置 1 從清單挑書，第二對用鍵 \"price\" 從那本書挑價格。","shelf → shelf[1] → shelf[1][\"price\"]。最後兩行印出的數字相同。"]],"mode":"core"},{"n":"08","u":2,"time":"00:40–00:45","m":5,"name":"先用手動方式做三次","say":"我先把第一本書交給 book 這個名字，再印出書名。第二次把第二本書交給同一個名字。變數可以重新指向別筆資料，所以不需要為每一本各取一個新名字。","src":"book = shelf[0]\nprint(book[\"title\"])\nbook = shelf[1]\nprint(book[\"title\"])\nbook = shelf[2]\nprint(book[\"title\"])","output":"Python 起步\n網頁實作\nFHIR 圖解","action":"在最後加上 print(book)，看看它現在代表哪一筆。","focus":1,"explain":[["第一輪先拿第一本","這一行把位置 0 的整個字典交給 book。若 book 之前有值，現在會指向這次拿到的書。","book 現在代表「Python 起步」那筆資料。"],["第一輪只顯示書名","用 \"title\" 找到第一本的書名。print 收到的是那一段文字，價格和星等還留在字典裡。","第一行輸出為 Python 起步。"],["第二輪改拿第二本","右邊位置換成 1。左邊仍用 book 這個名字，這一刻它改指向第二個字典。","shelf[0] 還在，整份清單沒有少一本。"],["同一行程式讀到新的書","這跟第 2 行一模一樣。因為 book 現在指向第二筆，所以同一個 \"title\" 會拿到第二本的書名。","第二行輸出為 網頁實作。"],["第三輪改拿第三本","位置 2 就是第三筆。再把它交給 book。這是我們手動寫下的第三次賦值。","book 現在代表「FHIR 圖解」的整個字典。"],["最後一次讀書名","讀取目前這本書的 \"title\"。剛才重複了三次「取一本、讀書名」，下一格會讓 Python 幫我們逐本拿。","第三行輸出為 FHIR 圖解。現在 book 仍指向第三本。"]],"mode":"core"},{"n":"09","u":2,"time":"00:45–00:53","m":8,"name":"for 會先把一筆資料交給 book","say":"這一行可以念成「從 shelf 逐一拿出一本書，每次都叫它 book」。第一次執行縮排內的 print 之前，Python 已經把第一個字典交給 book。所以不用先宣告 book，也不需要告訴 book 它有哪些欄位。","src":"for book in shelf:\n    print(book)","output":"{'title': 'Python 起步', 'price': 18.5, 'stars': 4}\n{'title': '網頁實作', 'price': 32.0, 'stars': 5}\n{'title': 'FHIR 圖解', 'price': 24.0, 'stars': 3}","action":"把兩處 book 同時改成 one_book 再跑。one_book 從未在前面宣告過。","focus":1,"explain":[["for 每一輪都先替 book 放入一筆資料","把 for book in shelf 念成「從 shelf 依序拿一本，這一輪叫它 book」。in 後面的清單要先存在。for 會替 book 賦值，所以這個名字可以第一次在這裡出現。冒號提醒我們，接下來是每輪要做的事。","第一輪相當於 book = shelf[0]，第二輪換成 shelf[1]，第三輪換成 shelf[2]。"],["縮排的程式每一輪都會做","看左邊空了四格，代表這行屬於上面的 for。Python 先放好這一輪的 book，再印出它，接著回到上一行拿下一本。這裡沒有挑欄位，會印出整個字典。","同一個 print 跑三次。這份清單有三本，所以跑完後 book 仍指向最後一本。如果清單是空的，就一次也不會賦值。"]],"mode":"core"},{"n":"10","u":2,"time":"00:53–00:59","m":6,"name":"同一個 book 可以取出不同欄位","say":"第一輪時，book 手上有書名、價格和星等三個欄位。我把 title 寫在方括號裡，就取書名。換成 price，就取價格。拿哪一欄由寫程式的人決定。","src":"for book in shelf:\n    print(book[\"title\"], book[\"price\"])\nprint(\"最後一本\", book[\"title\"])","output":"Python 起步 18.5\n網頁實作 32.0\nFHIR 圖解 24.0\n最後一本 FHIR 圖解","action":"動手做 2　只改縮排那一行，讓每本書顯示書名和星等。","focus":2,"explain":[["每次拿到整本書","for 把 shelf 裡的一個字典交給 book。這時候三個欄位都在，還沒有決定要印哪一些。","第一輪的 book 有 title、price、stars 三個鍵。"],["用兩個鍵指定想看的內容","第一對方括號找書名，第二對找價格。這兩個值用逗號分開交給 print，它預設會用一個空格把兩個值隔開。","第一輪顯示 Python 起步 18.5。左邊縮排一層，所以三本書都會做一次。"],["退回最左邊，等迴圈結束才執行","這一行沒有縮排，表示已離開 for。先印出引號裡的「最後一本」，再從目前的 book 取出書名。","這行只跑一次。三本都走過了，留下的是 FHIR 圖解。"]],"mode":"core"},{"n":"11","u":2,"time":"00:59–01:05","m":6,"name":"分清楚缺少欄位、None 和「未知」","say":"第二本書有書名、價格、星等，沒有 stock 這個鍵。直接用方括號取不存在的鍵會報錯。改用 get 就可以指定找不到時顯示什麼。現在請比較畫面上 None 和「未知」兩行。","src":"book = shelf[1]\nprint(book.get(\"stock\"))\nprint(book.get(\"stock\", \"未知\"))\nother = {\"stock\": None}\nprint(other.get(\"stock\", \"未知\"))","output":"None\n未知\nNone","action":"把最後一個字典中的 None 改成 0，再執行一次。","focus":3,"explain":[["先找一筆沒有庫存欄位的資料","從 shelf 的位置 1 取出第二本。它的鍵只有 title、price、stars。stock 是我們接下來想找的「庫存」。","若直接用 book[\"stock\"] 讀這個不存在的鍵，Python 會回報 KeyError。"],["找不到鍵，預設得到 None","字典的 get 方法會試著找括號裡指定的鍵。這次只給了 \"stock\"，找不到時 get 預設回傳 None。","None 是 Python 用來表示沒有值的特殊值，沒有引號。它和數字 0、文字 \"None\" 都不同。"],["自己決定找不到鍵時的顯示文字","逗號前面是要找的鍵，逗號後面是找不到時才用的預設值。我們在程式裡自己寫了 \"未知\"，所以畫面會印出這兩個字。","get 只把「未知」交給 print，沒有新增 stock，也沒有把 None 翻譯成中文。"],["另一筆資料有鍵，值是 None","用大括號建立另一個字典，取名 other。可以清楚看到 \"stock\" 這個鍵已經存在，冒號右邊填的是 None。","沒有填庫存數量，和明確填寫 0 件，意思不同。"],["鍵存在，就使用原來的值","get 先看有沒有這個鍵。現在找得到 stock，所以直接回傳冒號右邊的 None，沒有用到備用的「未知」。","第 2 行和第 5 行都會印出 None，原因分別是缺少鍵，以及鍵存在但值剛好是 None。"]],"mode":"core"},{"n":"12","u":3,"time":"01:05–01:11","m":6,"name":"先印出判斷結果","say":"我們有 25 英鎊的預算。暫時不篩選，讓每本書都說出自己是否符合條件。True 表示成立，False 表示不成立。","src":"budget = 25\nfor book in shelf:\n    print(book[\"title\"], book[\"price\"] \u003c= budget)","output":"Python 起步 True\n網頁實作 False\nFHIR 圖解 True","action":"把預算改成 24，看看第三本是否仍符合。","focus":1,"explain":[["先把預算設成數字","把 25 放進名為 budget 的變數。用數字才能跟稍後取出的價格比較。改這裡就能調整所有書的預算上限。","budget → 25 英鎊"],["照順序拿每一本書","for 每次將一本書的整個字典交給 book。冒號下面縮排的那一行，三本都會執行。","這一輪只拿一本，總共三輪。"],["用小於等於得到一個真假值","先取書名，再把這本的價格跟預算比較。\u003c= 是小於或等於，成立得到 True，不成立得到 False。這兩種值叫布林值。print 會把書名和判斷結果一起顯示。","18.5 ≤ 25 成立，32 ≤ 25 不成立，24 ≤ 25 成立。這裡三本都會印出來。"]],"mode":"core"},{"n":"13","u":3,"time":"01:11–01:20","m":9,"name":"if 決定要不要印出來","say":"剛才每一本都會得到 True 或 False。現在把判斷放到 if 後面。for 每次拿一本，if 檢查這一本，符合條件才執行最裡面的 print。","src":"budget = 25\nfor book in shelf:\n    if book[\"price\"] \u003c= budget:\n        print(book[\"title\"], book[\"price\"])","output":"Python 起步 18.5\nFHIR 圖解 24.0","action":"動手做 3　把條件改成至少 4 星，印出書名和星等。先花兩分鐘試試看。","focus":3,"explain":[["把這一格的預算設回 25","即使上一格改過預算，這次執行會重新把 25 交給 budget。後面的比較都用這個新值。","單一等號 = 讓變數取得一個值。稍後的 \u003c= 才是比較。"],["讓每本書都接受一次檢查","從 shelf 拿出一本交給 book。冒號後面的縮排區域，包含下一行的判斷和更裡面的顯示動作。","for 決定依序看哪些書。"],["if 只讓符合條件的書通過","把 if 念成「如果」。讀出價格，拿它和預算比較。如果是 True，就執行下一層縮排。若是 False，這一輪便跳過那段。","第一本和第三本會通過。第二本價格 32，這輪跳過顯示，仍會繼續看第三本。"],["多縮排一層，才會受到 if 控制","這行前面空了八格，第一層屬於 for，第二層屬於 if。這次 print 接到兩個值，分別是書名和價格。","三本都檢查過，只有兩本會印出來。兩個值都來自同一輪的 book。"]],"mode":"core"},{"n":"14","u":4,"time":"01:30–01:35","m":5,"name":"先準備一個小書店","say":"前面的三本書是我們自己打成字典的。現在換個方向，假設書店只給我們一份網頁，我們要把原本那張表找回來。先執行這一格，這是我準備好的練習網頁，大家不用抄。","src":"html = \"\"\"\n\u003carticle class=\"product_pod\">\n  \u003ch3>\u003ca title=\"Python 起步\">Python…\u003c/a>\u003c/h3>\n  \u003cp class=\"price_color\">£18.50\u003c/p>\n\u003c/article>\n\u003carticle class=\"product_pod\">\n  \u003ch3>\u003ca title=\"網頁實作\">網頁…\u003c/a>\u003c/h3>\n  \u003cp class=\"price_color\">£32.00\u003c/p>\n\u003c/article>\n\u003carticle class=\"product_pod\">\n  \u003ch3>\u003ca title=\"FHIR 圖解\">FHIR…\u003c/a>\u003c/h3>\n  \u003cp class=\"price_color\">£24.00\u003c/p>\n\u003c/article>\n\"\"\"\nprint(\"小書店已準備好\")","output":"小書店已準備好","action":"在畫面上找到第二本書的完整名稱和 £32.00，先不修改內容。","focus":2,"explain":[["把整份網頁當成一段多行文字","等號右邊連續三個雙引號，用來包住可以換行的字串。中間的 HTML 是描述網頁結構的文字，Python 會等到另一組三引號才讀完。","html 是自己取的變數名。這份練習資料寫在筆記本裡，這一格不用上網。"],["第一張書卡從 article 開始","尖括號包住 HTML 標籤。article 在這裡代表一整張卡片。class 是屬性，等號右邊引號內的 product_pod 是網站給這類卡片的分類名稱。","每本書都有相同的 class。等一下可以用一個條件找出全部。"],["標題裡有一個 a 元素","h3 表示第三層標題。它包住了 a 標籤，a 常用來放連結。這裡 title 屬性存完整書名，兩個 a 標籤之間的文字是縮短的書名。斜線表示結束。","由外往內讀 h3 → a。屬性是 Python 起步，標籤之間只有 Python…。"],["價格寫在段落中間","p 表示一段文字。price_color 是這個段落的 class。開頭的 \u003cp …> 到結尾的 \u003c/p> 之間，就是我們要讀的價格。","£ 是英鎊符號，£18.50 整段目前仍是文字。"],["第一張書卡到這裡結束","\u003c/article> 的斜線表示結束，和第 2 行的開頭配對。剛才的標題和價格都在這一張卡片內。","之後先選定這張卡再取書名、價格，就不會拿到下一張卡的價格。"],["第二張卡沿用相同的分類","這是另一個 article。class 值與第一張相同，表示可以用同一種選法找到它們。","兩張卡是並排的兩筆資料，第二張沒有被包在第一張裡。"],["第二個標題也有兩種書名","看 a 後面的 title 屬性，再看兩個標籤之間的文字。這個網頁把完整名稱和縮短名稱放在兩個地方。","title 屬性和前面字典的 \"title\" 剛好同名，資料來源已經換成 HTML。"],["第二張卡的價格也在 p 裡","同樣尋找 class 為 price_color 的段落。這一行和上一行被同一對 article 包住，所以它們屬於同一本書。","從開始標籤的 > 往右讀，到結束標籤的 \u003c 為止。"],["結束第二張書卡","遇到這個結束標籤，第二本的標題和價格就收在同一個範圍裡。","第二張書卡的範圍是第 6 至 9 行。"],["第三張書卡有相同的外層","再次出現 article 和相同的 class。這代表我們可以重複使用前面兩張卡的讀法。","三張書卡共用 product_pod，每張卡都有自己的內容。"],["沿著標題找到第三本書","h3 裡面包著 a。先找出 a，才能分別讀到它的 title 屬性和裡面的短文字。","屬性裡是 FHIR 圖解，網頁文字是 FHIR…。"],["第三本書的價格仍是文字","這個 p 的 class 仍然叫 price_color。裡面即使有小數點，連同英鎊符號一起讀進來仍是字串。","£24.00 在第 17 格會用相同的步驟轉成數字。"],["結束最後一張卡","這個結束標籤對應第 10 行開頭的 article。現在三張卡片都各自有完整的開頭和結尾。","這裡結束的是 HTML 的書卡，下一行才會結束 Python 字串。"],["第二組三引號結束多行字串","這三個雙引號和第 1 行的三個雙引號配對。Python 到這裡才把整段文字交給 html。","html 現在是一整段文字，還沒有挑出任何一張卡。"],["顯示準備完成的訊息","print 只會印出我們寫在引號裡的句子。它告訴我們程式執行到了這一行。","這個訊息沒有檢查 HTML 內容。下一格會真的數一數找到幾張卡。"]],"mode":"provided"},{"n":"15","u":4,"time":"01:35–01:41","m":6,"name":"解析 HTML，找到三張書卡","say":"上一格的 html 是一長串文字。現在請 Beautiful Soup 先讀懂哪些標籤包住哪些內容。再用 CSS 選擇器找出三張書卡。","src":"from bs4 import BeautifulSoup\nsoup = BeautifulSoup(html, \"html.parser\")\ncards = soup.select(\"article.product_pod\")\nprint(len(cards))\nprint(cards[0])","output":"3\n\u003carticle class=\"product_pod\">\n\u003ch3>\u003ca title=\"Python 起步\">Python…\u003c/a>\u003c/h3>\n\u003cp class=\"price_color\">£18.50\u003c/p>\n\u003c/article>","action":"先把 cards[0] 改成 cards[1]，核對是不是上一格找到的網頁實作。","focus":2,"explain":[["先拿到讀取網頁結構的工具","from 表示「從哪裡」，import 表示「拿進來使用」。bs4 是 Beautiful Soup 這套外部套件在程式裡用的名稱。BeautifulSoup 是裡面用來建立解析物件的類別，可以先把它想成造出一份可查詢網頁的工具。","安裝時的套件名稱是 beautifulsoup4，寫程式匯入時用 bs4。BeautifulSoup 的 B 和 S 都要大寫。"],["html.parser 是 Python 內建的 HTML 解析器","把括號裡的兩樣東西分開看。第一個 html 是剛才存好的網頁文字。第二個 \"html.parser\" 是解析器的名字，告訴 Beautiful Soup 要用 Python 內建的工具辨認標籤、屬性和內外層次。整理好的結構就叫 soup。","parser 可以念成「解析器」。這個名字有引號，裡面的點是名稱的一部分。它隨 Python 提供，不用另外安裝。這行不會下載網頁，也不會執行網頁的 JavaScript。"],["從整份結構找出所有書卡","soup 後面的點表示要使用它的 select 方法。括號裡是 CSS 選擇器，也就是找元素的條件。article 指標籤，點後面的 product_pod 指 class 名稱。兩者緊貼，表示同一個元素要同時符合。","select 依網頁順序把找到的元素交給 cards。可把它當成清單，沒找到時長度是 0。"],["先數一數找到幾張卡","先用 len 數 cards 裡有幾個元素，再用 print 印出數量。這是確認條件有沒有寫對的第一步。","練習頁有 3 個符合條件的 article。如果看到 0，先回頭核對 class 拼字和底線。"],["取出第一張完整書卡","位置從 0 開始。cards[0] 拿到一個標籤物件，print 會把它連同內部標題和價格一起顯示。","前面先確認有卡片，再取第 0 張。若 cards 是空的，這一行會出現 IndexError。"]],"mode":"core"},{"n":"16","u":4,"time":"01:41–01:47","m":6,"name":"從一張卡片抽出完整書名","say":"先拿第一張卡片，再找裡面 h3 下方的 a 標籤。畫面上書名只顯示一半，可是原始標籤還有一個 title 屬性，裡面存著完整名稱。先印標籤，再印兩種取值結果。","src":"card = cards[0]\nlink = card.select_one(\"h3 a\")\nprint(link)\nprint(link.get_text())\nprint(link[\"title\"])","output":"\u003ca title=\"Python 起步\">Python…\u003c/a>\nPython…\nPython 起步","action":"動手做 4　換到第三張卡，比較短書名和完整書名。","focus":2,"explain":[["把搜尋範圍縮小到一張卡","cards 是剛才找出的全部書卡。取出第 0 張，取個較短的名字 card。這一輪只在這張卡片裡找。","cards 是很多張，card 是其中一張。這兩個英文名字由我們自己取。"],["從標題裡找第一個 a","select_one 只取第一個符合條件的元素。\"h3 a\" 中間的空格表示到 h3 裡面去找 a，可以隔著其他層。把找到的標籤交給 link。","select 找全部，select_one 只找第一個。找不到時，select_one 會回傳 None。"],["先看整個標籤","link 目前代表一整個 a 元素。把它印出來，就能同時看到開始標籤、title 屬性、中間文字和結束標籤。","\u003ca title=\"Python 起步\">Python…\u003c/a>"],["取出標籤裡面的文字","get_text 是標籤提供的方法。括號裡留空，表示用預設方式取出元素內部的文字。這一步不會讀取 title 屬性。","拿到 Python…，這個省略號本來就寫在 HTML 裡。"],["從開始標籤的屬性取完整書名","對這個 a 標籤用方括號指定 \"title\"，就會取出該屬性的值。這種寫法很像字典查鍵，但現在手上拿著的是 HTML 標籤。","這份網頁把 Python 起步放在 title。換一個網站，完整書名存放的位置可能不同。"]],"mode":"core"},{"n":"17","u":4,"time":"01:47–01:53","m":6,"name":"把價格由文字轉成數字","say":"現在價格前面還有一個英鎊符號。先看原本的樣子，然後去掉英鎊符號，最後轉成可以計算的數字。請看最後一行，Python 現在能幫我們加上一英鎊了。","src":"card = cards[0]\ntag = card.select_one(\"p.price_color\")\ntext = tag.get_text(strip=True)\nprint(text)\nnumber = text.removeprefix(\"£\")\nprint(number)\nprice = float(number)\nprint(price + 1)","output":"£18.50\n18.50\n19.5","action":"把第一行改成 cards[1]，觀察加一後的結果。","focus":3,"explain":[["先選第一本書","從 cards 的位置 0 把整張卡取出來，交給 card。這一格會重新指定 card，即使上一格換過書也會回到第一張。","接下來找價格的範圍只有這張卡片。"],["找到放價格的段落","對 card 使用 select_one。p 是段落標籤，點後面的 price_color 是它必須有的 class。找到的第一個元素叫 tag。","tag 目前還包括 \u003cp class=\"price_color\"> 和 \u003c/p>，下一步才會拿出文字。"],["讀出價格，順手清掉頭尾空白","get_text 讀取元素中的文字。strip 是選項名稱，True 代表開啟。這裡會去掉各段文字前後的空白與換行。括號裡的等號用來指定選項。","假設讀到「  £18.50  」，整理後是「£18.50」。£ 是符號，這一步仍會保留。"],["先看清理後的原始文字","把 text 印出來檢查。雖然看得到數字，£ 和後面的小數點都是同一段字串的內容。","畫面為 £18.50。此時直接轉成 float 會遇到無法辨識的 £。"],["只拿掉開頭的英鎊符號","removeprefix 是字串的方法。prefix 指開頭，它只會移除開頭符合的那一段，並傳回新字串。如果開頭沒有 £，拿到的字串內容就一樣。","text 仍是 \"£18.50\"。新變數 number 拿到 \"18.50\"，名字叫 number 也還是文字。"],["檢查去掉符號後的結果","print 會把字串的內容印出來，不會順便在外面畫出引號。因此光看畫面像數字，還不能斷定可以做加法。","看到 18.50，末尾的 0 仍是字串的一部分。"],["轉成可做加法的數字","把 number 交給 float，轉成浮點數後取名 price。這時才能跟另一個數字相加或比較大小。","文字 \"18.50\" → 數字 18.5。第 3 格的例子現在派上用場。"],["用加一驗證轉換成功","先算 price 加 1，再印出結果。這一行沒有把答案存回 price，所以 price 依舊是原來的金額。","18.5 + 1 → 19.5"]],"mode":"core"},{"n":"18","u":4,"time":"01:53–02:00","m":7,"name":"一本一本收進新清單","say":"現在我們手上是三張 HTML 卡片。先擺一個空清單，每拿一張就找書名和價格，做成一個字典，再把字典加到清單最後。這樣就得到一份字典清單，這次每本書只留下書名和價格。","src":"rows = []\nfor card in cards:\n    link = card.select_one(\"h3 a\")\n    tag = card.select_one(\"p.price_color\")\n    text = tag.get_text(strip=True)\n    price = float(text.removeprefix(\"£\"))\n    row = {\"書名\": link[\"title\"], \"價格\": price}\n    rows.append(row)\nprint(rows)","output":"[{'書名': 'Python 起步', '價格': 18.5}, {'書名': '網頁實作', '價格': 32.0}, {'書名': 'FHIR 圖解', '價格': 24.0}]","action":"在最下面加一行 print(len(rows))。再執行一次，確認仍是三筆。","focus":2,"explain":[["先準備一份空清單","這對方括號裡沒有東西，代表空清單。rows 的意思是許多列。每次執行整格都會先新建一份，接著才放入每本書。","這行放在 for 外面，開始時只做一次。"],["一輪處理一張卡","從 cards 依序取一個元素，這輪叫 card。冒號後面第 3 到 8 行的縮排相同，所以每一輪都會完成這六個動作。","三張卡會走三輪。這次每輪拿到 HTML 元素。"],["先留住這張卡的書名標籤","用 select_one 找 h3 裡第一個 a。link 拿到完整的標籤，等一下第 7 行會再讀它的 title 屬性。","這一輪只搜尋目前的 card，第一輪找到的是第一本書的 a。"],["在同一張卡找價格標籤","這次選 p 標籤，而且它的 class 要包含 price_color。把結果交給 tag，剛才的 link 還留著。","link 和 tag 都從本輪的 card 取得，書名和價格因此能配在一起。"],["把標籤變成乾淨的價格文字","使用 get_text 取內文，再用 strip=True 清掉頭尾空白。這一步保留英鎊符號。","第一輪的 text 為 \"£18.50\"。"],["先去掉 £，再轉成數字","巢狀括號從裡面念。先讓 text 執行 removeprefix，傳回的文字直接交給外面的 float。最後把數值交給 price。","第一輪依序得到 \"£18.50\" → \"18.50\" → 18.5。相當於把第 17 格的兩步接起來。"],["把兩個結果配成一筆字典","新字典由大括號包住。第一組的鍵是「書名」，值從 link 的 title 屬性取出。第二組的鍵是「價格」，值用本輪剛算好的 price。","第一輪的 row 是 {\"書名\": \"Python 起步\", \"價格\": 18.5}。這兩個中文鍵稍後會變成欄名。"],["把這一筆放到清單尾端","append 是清單的方法，會直接把括號中的一個項目加到原本清單的最後面。這一行仍在 for 裡，每一輪都加一筆。","row 是一筆，rows 是累積的全部。append 直接修改清單，不需要再寫 rows =。"],["等三輪全部完成才印出來","這行回到最左邊，表示已經離開 for。此時一次印出包含三個字典的清單。","看到最外面的 [ ] 和裡面三組 { }，就能對回第 6 格的書架。"]],"mode":"core"},{"n":"19","u":4,"time":"02:00–02:05","m":5,"name":"示範一次真正的網頁請求","say":"示範前先查看網站使用條款與存取限制。這格由我示範一次，大家保持 False。網站負責送來網頁內容，拿到 HTML 後，找書卡和取書名仍然用剛才的做法。","src":"# 全班預設略過連線。老師示範時才把 False 改為 True。\nshow_web = False\nif show_web:\n    import requests\n    url = \"https://books.toscrape.com/\"\n    response = requests.get(url, timeout=10)\n    print(response.status_code)\n    response.raise_for_status()\n    web = BeautifulSoup(response.content, \"html.parser\")\n    web_cards = web.select(\"article.product_pod\")\n    print(len(web_cards))\n    if web_cards:\n        print(web_cards[0].select_one(\"h3 a\")[\"title\"])\nelse:\n    print(\"略過網路示範，後面繼續用三本書。\")","output":"略過網路示範，後面繼續用三本書。","action":"由老師開啟 Books to Scrape 首頁，對照第一本書的名稱。學生可直接跳到下一格。","focus":2,"explain":[["井字號後面是給人看的註解","在字串外遇到 #，Python 就會略過這一行後面的註解。這裡提醒大家，只有示範時才需要連上公開練習網站。","這一行改任何文字都不會開啟網路。真正的開關在下一行。"],["預設將示範開關關閉","show_web 是自己取的變數名。False 是布林值，第一個字母要大寫，外面不加引號。要示範時才換成 True，再執行一次。","加引號的 \"False\" 會變成非空字串，放在 if 裡反而會被視為成立。"],["由開關決定走哪一段","if 讀取 show_web。若是 True，才進入第 4 至 13 行。預設是 False，所以直接跳到第 14 行的 else。","保持預設值，全班就能完成後面的實作，不需要連上書店。"],["載入可以發送請求的套件","import requests 讓我們能在程式裡使用 Requests 套件。這行只把工具載入，真正的網頁請求在第 6 行。","這個 import 縮排在 if 裡。跳過網路示範時也會跳過它。"],["把網站地址存成文字","url 是網址的變數名。引號包住整個網址，https 是連線方式，books.toscrape.com 是公開練習網站，最後的斜線指網站根路徑。","把網址存下來還沒連出去。課堂只用指定練習站，不填入院內網址或個資。"],["送出一次 GET 請求","requests.get 請網站回傳指定網址的內容。第一個參數是網址，timeout=10 設定連線和等待讀取資料的逾時秒數。收到的回應物件叫 response。","10 秒用於連線或等待資料，整個下載可能超過 10 秒。連線失敗會中止這格，後面仍可用原來的 rows。"],["查看伺服器回的狀態碼","response 裡面有一項資料叫 status_code。直接用點號讀這個屬性，所以後面沒有再接小括號。常見的 200 表示請求成功。","403 表示拒絕存取，429 表示請求過多。遇到這些狀況就停止示範，保留原本的練習資料。"],["讓錯誤回應在這裡停下來","這次 raise_for_status 後面有小括號，表示請它執行檢查。遇到 4xx 或 5xx 的 HTTP 錯誤狀態就會拋出例外，這一格後面的程式不再執行。","一般成功時沒有額外輸出。即使狀態是 200，也要檢查頁面裡是否有預期的書卡。"],["把收到的網頁內容交給解析器","response.content 是收到的內容，以位元組形式保存。Beautiful Soup 能讀入這批資料並判斷文字編碼。第二個參數仍是 \"html.parser\"，指定 Python 內建解析器來辨認標籤結構。","第 15 格用內建範例 html，這次用 response.content。新的結構叫 web，前面建立的 soup 還在。"],["將同一條選擇規則用在網站上","web.select 會搜尋剛收到的頁面。\"article.product_pod\" 表示標籤為 article 而且 class 包含 product_pod。結果另存成 web_cards。","原本的三張 cards 和三筆 rows 保持原樣。網站如果改版，這裡可能會找到 0 張。"],["先數這一頁的卡片","len 只數這次頁面找到的元素，print 把它顯示出來。我們只讀一頁，所以這個數量只代表當頁。","以實際結果為準。即使找到 0 張，len 仍可以正常回傳 0。"],["先確定清單裡有東西","把清單放在 if 後面時，空清單會被視為 False，有至少一筆就被視為 True。這個 if 縮排在外層 if 內，還要再多檢查一次。","先檢查再取第 0 張，可避免空清單取值造成 IndexError。"],["一口氣讀出第一本完整書名","從裡面由左往右讀。web_cards[0] 選第一張，select_one 找 h3 裡第一個 a，[\"title\"] 再取標籤屬性，最外層 print 才顯示書名。","這一行假設 a 和 title 都存在。若網站改版而找不到，先結束網路示範，回到固定的三本書。"],["否則就走略過示範的路","else 可以念成「否則」。看它和第 3 行的 if 對齊，所以它是接在示範開關後面。開關為 False 時，才執行底下的縮排行。","如果開關已開啟卻發生連線錯誤，else 不會自動處理那個錯誤。"],["顯示略過連線的訊息","預設這一格只會印出這句話。上一格的 rows 已經準備好了，所以可以直接進入下個單元。","印出這行代表本次選擇略過連線。"]],"mode":"web"},{"n":"20","u":5,"time":"02:05–02:12","m":7,"name":"清單變成表格","say":"現在把剛剛的三筆字典交給 pandas。你可以想像，我們請它把每一本書放到一列，把每個共同的鍵放到欄名。看左側的 0、1、2，那是表格索引。","src":"import pandas as pd\nbooks = pd.DataFrame(rows)\nprint(books)","output":"書名    價格\n0  Python 起步  18.5\n1       網頁實作  32.0\n2    FHIR 圖解  24.0","action":"在下方新增 print(books[\"價格\"])，看整欄和一本書有何差異。","focus":1,"explain":[["載入整理表格的工具","pandas 是處理表格的套件。import 把它載入，as pd 表示接下來在程式中用 pd 這個短名字來使用它。","pd 是大家常用的簡寫。看到 pd.，就知道要找 pandas 裡的功能。"],["每本書排成一列","pd.DataFrame 會建立一張有列、有欄的表格。括號中的 rows 是第 18 格整理好的字典清單。每個字典排成一列，鍵成為欄名，值填進格子。","books 是這張新表格的名字。共三列，兩欄分別叫「書名」和「價格」。"],["檢查表格的列和欄","print 把表格用文字排出來。上面一排是欄名，左邊的 0、1、2 叫索引，讓我們認得每一列。","讀 books[\"價格\"] 會一次選出整欄價格。前面讀 book[\"price\"] 時手上只有一本書。"]],"mode":"core"},{"n":"21","u":5,"time":"02:12–02:20","m":8,"name":"從表格挑出預算內的書","say":"剛才用 for 和 if 一本一本判斷，現在讓 pandas 一次把整欄比完。先印出每一列的真假值，接著只留下 True 的列。兩個做法的結果可以互相核對。","src":"within_budget = books[\"價格\"] \u003c= 25\nprint(within_budget)\ncheap = books.loc[within_budget]\nprint(cheap)","output":"0     True\n1    False\n2     True\nName: 價格, dtype: bool\n          書名    價格\n0  Python 起步  18.5\n2    FHIR 圖解  24.0","action":"動手做 5　只留下價格不超過 20 的書。","focus":1,"explain":[["讓整欄價格一起跟 25 比較","books[\"價格\"] 取出整欄。\u003c= 25 會對每一列分別比較。等號左邊的 within_budget 留住一串有列索引的真假值，這樣的一欄資料在 pandas 裡叫 Series。","第 0 列得到 True，第 1 列得到 False，第 2 列得到 True。"],["先看看哪些列會通過","把 within_budget 印出來，左邊是原有列索引，右邊是比較結果。底下的 Name 表示欄名，dtype 表示資料型別，bool 就是真或假。","此刻只做了判斷，原始表格三列都還在。"],["用 loc 挑出符合條件的列","loc 是表格用來選資料的工具，後面接方括號。我們把上一行印出的真假值交給它，請它保留標成 True 的列。選出的表格取名 cheap。","留下索引 0 和 2，原本的 books 仍有三列。後面存 Excel 時會用到完整的 books。"],["核對留下的兩本書","print 顯示剛才選出的表格。這次會看到書名和價格兩欄，因為我們只指定要選哪些列，沒有再限制欄位。","左邊出現 0 和 2，是保留的原始索引。這和第 13 格逐本檢查的結果相同。"]],"mode":"core"},{"n":"22","u":6,"time":"02:20–02:26","m":6,"name":"先讀一筆 Patient","say":"這裡先用一筆虛構 Patient，模擬讀取成功後，已經轉成 Python 字典的內容。先看最外層的 id，再看 name。name 後面是方括號，表示它是一份清單，即使目前只有一組姓名也要先挑一筆。","src":"patient = {\n    \"resourceType\": \"Patient\",\n    \"id\": \"0001\",\n    \"name\": [{\"text\": \"林小晴\"}],\n    \"gender\": \"female\"\n}\nprint(patient[\"id\"])\nnames = patient[\"name\"]\nprint(names)\nprint(names[0][\"text\"])","output":"0001\n[{'text': '林小晴'}]\n林小晴","action":"試著把最後一行寫成 print(patient[\"name\"][0][\"text\"])。","focus":4,"explain":[["用一個字典表示一筆虛構病人","等號右邊的大括號開啟一個字典。這裡直接用 Python 寫出類似讀取 FHIR JSON 後的資料，取名 patient。","以下只用合成資料練習讀欄位，不需連接醫院或填寫真實病歷。"],["先辨認資源種類","resourceType 是 FHIR 用來標示資源種類的鍵。這裡的值是 \"Patient\"，表示這筆資料描述一位病人。逗號把這組資料跟下一組隔開。","patient 是我們取的變數名，\"Patient\" 是資料中的資源種類。大小寫各有意義。"],["把資源 ID 保留成文字","id 是這個資源的邏輯識別碼。引號讓前面的 0 得以保留。這個欄位用來識別資源，不能直接當成身分證字號或院內病歷號。","本例是四個字元 \"0001\"，不需要拿來做加減。"],["姓名是清單，裡面再放字典","先看 name 後面的方括號，表示可以放多組姓名。裡面的大括號是一組姓名，這次只放 text，代表可直接顯示的完整姓名文字。","外層是清單，裡面是字典，字典中才有「林小晴」。真實資料可能沒有 name 或 text。"],["讀懂行政性別的代碼","gender 代表行政性別。這筆示範資料存的是 FHIR 代碼 \"female\"。我們把原始代碼保留下來，稍後直接放進表格。","下一筆練習資料會省略這個鍵，剛好可以練習第 11 格的 get。"],["結束病人的外層字典","這個右大括號對應第 1 行。姓名內層的字典和清單已在第 4 行結束，整筆 patient 到這裡才完整。","最外層四個鍵是 resourceType、id、name、gender。"],["從最外層直接拿 ID","patient 是字典，所以用字串鍵 \"id\" 直接讀出資源識別碼。print 顯示文字內容時不會印出外層引號。","輸出 0001，前面的三個 0 都還在。"],["先把姓名清單取出來","patient[\"name\"] 取得整份清單，用 names 這個複數名字記下來。這時還沒有選擇其中一組姓名。","names → [{\"text\": \"林小晴\"}]"],["看方括號判斷下一步","把 names 印出來，先看最外面是方括號，就知道要先選一個位置。再看裡面的大括號，下一步才是用鍵。","即使清單只有一筆，也要先從清單拿出那一筆。"],["先取第一組，再取姓名文字","names[0] 拿到第一組姓名字典。再接 [\"text\"]，取出這組姓名中存的文字，交給最外面的 print。","names → names[0] → names[0][\"text\"] → 林小晴"]],"mode":"core"},{"n":"23","u":6,"time":"02:26–02:32","m":6,"name":"搜尋結果多包了兩層","say":"FHIR 搜尋成功時，結果會裝在 Bundle 裡。這裡先用精簡的例子，放進兩位虛構病人。先取出 entry 清單，再從每一項的 resource 讀病人。這和從書架拿書用的是同一種思路。","src":"second_patient = {\n    \"resourceType\": \"Patient\",\n    \"id\": \"0002\",\n    \"name\": [{\"text\": \"陳小海\"}]\n}\nbundle = {\n    \"resourceType\": \"Bundle\",\n    \"type\": \"searchset\",\n    \"entry\": [{\"resource\": patient}, {\"resource\": second_patient}]\n}\nentries = bundle[\"entry\"]\nprint(len(entries))\nprint(entries[0][\"resource\"][\"id\"])","output":"2\n0001","action":"動手做 6　換成第二個項目，印出第二個病人的資源 ID。","focus":9,"explain":[["另外建立第二筆 Patient","用一對新的大括號建立另一個字典，取名 second_patient。底線只是把兩個英文單字接在同一個變數名中。","第一位仍然叫 patient，第二位叫 second_patient。"],["兩筆資源都是病人","第二筆的 resourceType 也寫 \"Patient\"。這說明它和第一筆是同一類資源，仍能各自擁有不同的姓名和 id。","資源種類相同，接著看 id 來區分這兩筆。"],["替第二筆設定另一個 ID","這次 id 的值是 \"0002\"。仍用文字以保留前導零。兩筆資料分別有自己的 id。","這是第二筆示範資源的識別碼。"],["第二位也有一份姓名清單","name 的值和第一筆一樣，是包含一個姓名字典的清單。字典裡 text 的值換成「陳小海」。","這筆寫完姓名就結束，因此沒有提供 gender。"],["結束第二位病人的資料","右大括號和第 1 行配對。兩份 Patient 字典都準備好了，現在要把它們放進搜尋結果。","接下來用變數名就能引用剛才的兩筆資料。"],["最外面再建立一個集合","建立名為 bundle 的新字典。可以把它想成裝搜尋結果的外盒。接下來幾行是外盒裡的欄位。","這是為了練習取值而精簡的示例，省略了完整伺服器回應的其他欄位。"],["外盒本身的種類是 Bundle","外層 resourceType 的值變成 \"Bundle\"，表示眼前是一個資源集合。真正的 Patient 放在裡面的項目中。","外層看見 Bundle，往內才看見 Patient。"],["說明這個集合用在搜尋","type 用來描述這個 Bundle 的用途。searchset 表示這是一份搜尋結果。resourceType 和 type 是不同的鍵。","resourceType 說明資源種類，type 再說明這個集合的用途。"],["一個 entry 項目包住一筆 resource","entry 後面是一份清單，裡面有兩個字典。這兩個字典各有一個叫 resource 的鍵，右邊直接放剛才建立的病人變數。變數外面不用引號。","先到 entry 清單，再挑一個項目，最後打開 resource，才會碰到 Patient。真實搜尋結果也可能包含其他資源。"],["完成最外層的 Bundle","這個右大括號與第 6 行配對。上一行的右方括號已經結束 entry 清單，這裡再結束外盒。","bundle 現在包含 resourceType、type 和 entry。"],["先取出項目清單","在 bundle 後用鍵 \"entry\" 取得整份清單，替它取名 entries。英文單複數只是幫我們閱讀，真正取值用的鍵仍然是 \"entry\"。","entries 就是 bundle[\"entry\"]，之後可以直接用位置取項目。"],["數目前這頁的項目","len 數的是 entries 清單裡有幾個項目。這個精簡例子只有兩個，剛好都是病人。","這個數量只代表手上這份清單，不代表伺服器所有頁面的搜尋總數。"],["連續拆開三層","先用 [0] 取第一個項目，再用 [\"resource\"] 拿到病人字典，最後用 [\"id\"] 讀資源 ID。每一對方括號都接著處理前一步的結果。","entries → 第一個項目 → Patient → 0001。跳過 resource 會在錯的那一層找 id。"]],"mode":"core"},{"n":"24","u":6,"time":"02:32–02:40","m":8,"name":"把兩筆 Patient 放進表格","say":"左邊是一份清單，每一輪取一個 entry，把裡面的病人叫做 p。像剛剛讀書名一樣讀姓名。第二個病人沒有 gender，所以這裡用 get 提供顯示文字。最後再請 pandas 排成一張表。","src":"people = []\nfor entry in entries:\n    p = entry[\"resource\"]\n    name = p[\"name\"][0][\"text\"]\n    gender = p.get(\"gender\", \"未提供\")\n    people.append({\"資源ID\": p[\"id\"], \"姓名\": name, \"行政性別\": gender})\npatients = pd.DataFrame(people)\nprint(patients)","output":"資源ID   姓名    行政性別\n0  0001  林小晴  female\n1  0002  陳小海     未提供","action":"將「未提供」換成「資料缺漏」，觀察哪一列受到影響。","focus":4,"explain":[["準備一張空名單","中間沒有東西的方括號建立空清單，取名 people。每位病人整理好後就加入一筆。","和第 18 格的 rows 用法相同。重跑整格時會重新開始。"],["逐項打開搜尋結果","for 依序把 entries 裡的一個項目交給 entry。這時候手上還是包住病人的項目，所以還要取一次 resource。","第 3 到 6 行縮排在 for 裡，兩個項目各做一輪。"],["把項目內的病人取出來","用 \"resource\" 這個鍵取出真正的資源，暫時給它一個短名字 p。這份練習清單裡的兩筆資源都是 Patient。","第一輪 p 指向林小晴的字典，第二輪指向陳小海的字典。"],["從每位病人取第一組姓名","從左往右讀。先從 p 拿到姓名清單，再取位置 0 的姓名字典，最後讀 text。把得到的姓名字串存入 name。","我們事先準備的兩筆資料都有第一組姓名和 text。換成其他來源時要先確認這些層次存在。"],["缺少 gender 時補上顯示文字","用字典的 get 查找 gender。有這個鍵就拿原來的值，缺少才使用第二個參數 \"未提供\"。這段中文是我們給表格看的標記。","第一輪得到 female，第二輪得到「未提供」。這個標記不會寫回 Patient，也不是 FHIR 代碼。"],["組成三欄再整筆加入","先讀小括號裡的大括號。三個中文鍵分別配上 p 的 id、剛取出的 name 和 gender。這樣就得到一個字典，再讓 people.append 將它加到清單末端。","第一輪加入 {\"資源ID\": \"0001\", \"姓名\": \"林小晴\", \"行政性別\": \"female\"}。"],["名單完整後，再建一張表","這行退到最左邊，代表兩輪都做完了。呼叫第 20 格匯入的 pandas，讓 DataFrame 把 people 的兩筆字典排成表格，取名 patients。","people 是清單，patients 是表格。每一列對應一位病人。"],["確認兩列和三個欄名","print 顯示表格。看上面有資源ID、姓名、行政性別三欄，再看左邊只有索引 0、1 兩列。","第二列仍會保留，缺少的行政性別用指定的文字顯示。"]],"mode":"core"},{"n":"25","u":7,"time":"02:40–02:47","m":7,"name":"把兩張表存成一個檔案","say":"現在手上有兩張表，一張叫 books，另一張叫 patients。我想把兩張表裝進同一本 Excel 活頁簿。這一段是可以重複使用的寫檔範本，先看檔名和兩個工作表名稱。","src":"file_name = \"python_first_lab.xlsx\"\nwith pd.ExcelWriter(file_name, engine=\"openpyxl\") as writer:\n    books.to_excel(writer, sheet_name=\"Books\", index=False)\n    patients.to_excel(writer, sheet_name=\"Patients\", index=False)\nprint(\"已儲存\", file_name)\nprint(\"書籍\", len(books), \"筆，病人\", len(patients), \"筆\")","output":"已儲存 python_first_lab.xlsx\n書籍 3 筆，病人 2 筆","action":"指出兩個 sheet_name，再看輸出是否為 3 筆書籍、2 筆病人。","focus":2,"explain":[["先把輸出檔名記下來","引號裡是要存的檔案名稱。.xlsx 是 Excel 活頁簿的副檔名。只寫檔名時，會存到目前 Python 執行環境的工作目錄。","在一般雲端 Colab 中，先存到雲端執行環境。下格再下載到自己的電腦。"],["開啟一本活頁簿，寫完自動收好","pd.ExcelWriter 建立寫入工具。file_name 指定檔名，engine=\"openpyxl\" 指定由 openpyxl 套件負責寫入。as writer 給這個工具取名。with 和冒號表示底下縮排的工作做完就會關閉檔案。","想像打開一本空白活頁簿，下一步放入兩張工作表。預設用寫入模式，重跑可能覆蓋執行環境中的同名檔。"],["把完整書籍表寫入第一張工作表","books.to_excel 表示請書籍表寫進 Excel。writer 指向這本活頁簿，sheet_name 是工作表分頁名稱。index=False 表示不要另外把左邊的列索引寫成一欄。","Books 裡會有書名和價格兩欄，三本書都會保留，因為這裡使用 books。"],["用同一個 writer 再放一張表","這次換 patients 呼叫 to_excel。還是交給同一個 writer，分頁取名 Patients。這行同樣縮排，表示仍然在剛才那本活頁簿裡工作。","工作表含資源ID、姓名、行政性別。index=False 只略過列索引，資源ID 欄仍保留。"],["離開 with，才顯示完成","回到最左邊，代表上面的寫入區塊已經結束。正常執行時檔案已經關閉，print 再把提示文字和 file_name 的值用空格隔開顯示。","這時仍要執行下一格，才會下載到使用者電腦。"],["核對兩張表各有幾列","由內往外讀。len(books) 和 len(patients) 分別數出兩張表的資料列數，再把數字和說明文字交給 print。逗號隔開要顯示的各部分。","應有 3 筆書籍、2 筆病人。這行數的是記憶體裡的表格，下載後還要打開檔案檢查。"]],"mode":"provided"},{"n":"26","u":7,"time":"02:47–02:52","m":5,"name":"下載自己的 Excel","say":"剛才是把檔案存到 Python 執行的地方。用 Colab 的同學現在要再下載一次，讓檔案出現在自己的電腦。到這裡，才算能把成果交給別人。","src":"import sys\nif \"google.colab\" in sys.modules:\n    from google.colab import files\n    files.download(file_name)\nelse:\n    print(\"本機版請到工作目錄開啟\", file_name)","output":"在 Colab 執行時，瀏覽器會開始下載 python_first_lab.xlsx。\n\n在一般本機 Jupyter 執行時，會印出這行提醒。\n本機版請到工作目錄開啟 python_first_lab.xlsx","action":"執行一次，打開下載的 Excel，切換 Books 與 Patients。","focus":2,"explain":[["載入可以查執行環境的工具","sys 是 Python 內建的系統模組，能提供目前這次執行的資訊。這裡只借用它查一下有哪些模組已經載入。","import sys 不會上傳或下載檔案。"],["檢查是否已載入 Colab 模組","sys.modules 是記錄已載入模組的字典。這裡的 in 用來檢查左邊的名字有沒有出現在右邊的鍵中。若有，就執行下面縮排的兩行。","這是辨認常見 Colab 環境的簡單方式。第 9 格的 for … in … 則用來逐筆走過資料。"],["拿到 Colab 的檔案工具","from google.colab 指定要從哪一個套件載入。import files 表示只拿其中的 files 工具。這裡 google 和 colab 中間的點代表套件層次。","這一行只在上面的判斷成立時執行。本機通常會跳過。"],["請瀏覽器下載這個檔案","files.download 是 Colab 提供的下載功能，括號內的 file_name 就是上一格已經存好的檔名。它會請瀏覽器把這個檔案下載到你的電腦。","在 Colab 留意瀏覽器的下載提示。打開 python_first_lab.xlsx，切換兩個工作表核對。"],["沒有載入 Colab 就走另一條路","else 和上面的 if 對齊。當 sys.modules 裡沒有指定的名字，就改執行下一行，不使用 Colab 專用的下載工具。","本機 Jupyter 常會走這條路。若在遠端主機，檔案也會留在那台主機的工作目錄。"],["顯示檔案留在哪裡","這一行只印出提醒和檔名。上一格已經寫好檔案，所以在本機執行時，可以直接到 Python 目前的工作目錄查看。","一般雲端 Colab 通常只會執行下載，不會看到這行文字。"]],"mode":"download"},{"n":"27","u":7,"time":"02:52–03:00","m":8,"name":"用自己的話講解三行程式","say":"最後回到三本書。請兩人一組，一人指出每次 book 裡裝了什麼，另一人說明怎麼取得價格，然後交換角色。能講出這三行，就已經抓到今天最重要的概念。","src":"for book in shelf:\n    if book[\"price\"] \u003c= 25:\n        print(book[\"title\"])","output":"Python 起步\nFHIR 圖解","action":"最後挑戰　只印出至少 4 星的書名。說明為何中間換了判斷欄位，最後一行仍可印出書名。","focus":1,"explain":[["第一句，依序拿出一本書","從第 6 格建立的 shelf 逐筆拿出整個字典，每一輪都把它叫做 book。這裡還沒有挑欄位。","輪到你說時，先指出 shelf 和 book 各代表多少資料。"],["第二句，檢查這本書的價格","從這一輪的字典找出 price，檢查它是否小於或等於 25。成立才往更深的一層走，否則就換下一本。","判斷過價格後，book 裡的三個欄位仍然都在。"],["第三句，印出通過的書名","這行縮排兩層。只有通過 if 的那一本才會執行 print。方括號裡寫 \"title\"，所以顯示的是書名。","判斷用的欄位和顯示用的欄位可以分別指定。換你用自己的話把三句接起來。"]],"mode":"core"}]]
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let i=0,k=0,z=0
+
+const buttons=(arr,target)=>arr.map((t,j)=>'<button onclick="'+target+'('+j+')" aria-pressed="false">'+esc(t)+'</button>').join('')
+const words=[
+ ['字串 str','一段文字。程式中的引號用來標出範圍，例如 "18.50"。',2,1],
+ ['變數與賦值 =','替資料取名字。用一個等號，先看右邊的值，再讓左邊的變數指向它。',2,1],
+ ['函式、參數與回傳','函式是一段可以叫來做事的程式。呼叫時放進括號的資料叫參數。做完交回來的結果叫回傳值。例如 len(shelf) 交回 3，外面的 print 才把它顯示出來。',6,6],
+ ['字典 dict、鍵 key 與值 value','字典用大括號組合資料。鍵就像欄位名，值就是那個欄位裝的內容。每一組鍵和值用冒號隔開。',4,1],
+ ['清單 list 與索引 index','清單把資料排成一列。索引表示位置，第一個位置是 0。',6,7],
+ ['物件、屬性與方法','可以把一份資料看成一個物件。它記住的資訊可用屬性讀取，例如 response.status_code。它能做的動作稱為方法，例如 book.keys()。',5,2],
+ ['縮排、冒號與程式區塊','for 或 if 後面的冒號表示接下來有一組工作。往右縮排同樣的距離，代表這些行在同一層。本課每一層用四個半形空格。',13,4],
+ ['for … in …','從一組資料依序拿取一筆，交給迴圈變數，再執行縮排區塊。',9,1],
+ ['None、0 和預設值','None 表示沒有值，0 是數字。字典的 get 可以指定缺少鍵時，改用哪一個預設值。',11,3],
+ ['比較與布林值 bool','< 小於，<= 小於等於，> 大於，>= 大於等於，== 判斷是否相等。比較後得到 True 或 False。單一等號 = 則用來賦值。',12,3],
+ ['套件、模組與 import','模組可以想成整理在一起的程式工具，套件可把多個模組組織在一起。安裝是準備好工具，匯入 import 是讓這段程式可以使用它。',15,1],
+ ['HTML、標籤、元素與屬性','HTML 是標示網頁結構的語言。例如 <p class="price_color">£18.50</p> 是一個元素。尖括號裡有開始與結束標籤，class 是開始標籤裡的屬性。',14,4],
+ ['BeautifulSoup 與 html.parser','Beautiful Soup 是讀取網頁結構的外部套件。傳入 "html.parser" 就是指定用 Python 內建的 HTML 解析器把文字拆成有層次的元素。',15,2],
+ ['CSS 選擇器 select','CSS 可以指定網頁外觀，選擇器用來指定對象。我們借用這種寫法找元素。點號接 class 名，空格表示往內層尋找。',15,3],
+ ['get_text 與 strip=True','先取標籤內的文字。開啟 strip 選項就會去掉每段文字頭尾的空白。',17,3],
+ ['HTTP、GET 與回應','HTTP 規定瀏覽器或程式和網站怎樣傳遞請求與回應。GET 是請網站提供資料的方式。回應中可以讀到狀態碼和內容。',19,6],
+ ['位元組 bytes 與編碼','一個位元組包含八個位元。網頁內容會以位元組傳送，文字編碼是字元與位元組之間的對照規則。用正確編碼才能讀回文字。',19,9],
+ ['pandas、DataFrame 與 Series','pandas 幫忙處理表格。DataFrame 是有列有欄的表，一個 Series 則是帶索引的一串值。',20,2],
+ ['loc 與真假值篩選','把每一列的判斷結果放進 loc 的方括號中，留下值為 True 的列。',21,3],
+ ['FHIR、JSON 與 Patient','FHIR 是醫療資訊交換標準。JSON 是一種用文字表示結構化資料的格式。這裡用 Python 字典模擬讀取 JSON 後得到的病人資源。',22,1],
+ ['HumanName、name 與 text','FHIR 用 HumanName 表示一組人名。Patient.name 可以有多組姓名，text 可以存一組姓名的顯示文字。',22,4],
+ ['Bundle、entry 與 resource','搜尋結果外層是 Bundle，entry 裡的每一項可以包含一個 resource。本例裡的 resource 都是 Patient。',23,9],
+ ['with、ExcelWriter 與 openpyxl','ExcelWriter 是寫入活頁簿的工具，openpyxl 負責處理 .xlsx 格式。with 讓縮排內的工作結束時關閉檔案。',25,2],
+ ['Colab 與執行環境','Colab 是在瀏覽器操作的筆記本。通常是雲端的電腦在執行 Python。程式產生的檔案需要下載，才會存到自己的電腦。',26,4]
+]
+function showFind(){
+ closeMenu();$('findBox').showModal();$('query').value='';runFind();$('findBox').scrollTop=0;$('query').focus()
+}
+function jumpTo(idx,row){$('findBox').close();go(idx-1,row-1)}
+const quick=['html.parser','get','strip','loc','for','>=','None','ExcelWriter','Bundle']
+$('quick').innerHTML=buttons(quick,'quickFind')
+function quickFind(idx){$('query').value=quick[idx];runFind()}
+function runFind(){
+ const q=$('query').value.trim().toLowerCase()
+ const contains=s=>s.toLowerCase().includes(q)
+ const vocab=words.filter(w=>contains(w[0]+' '+w[1]))
+ const results=[]
+ if(q)steps.forEach((s,j)=>s.src.split('\n').forEach((line,t)=>{
+  let weight=contains(line)?0:contains(s.explain[t][0])?1:2
+  if(weight<2||contains(s.explain[t].join(' ')))results.push([line,s.explain[t][0],j+1,t+1,weight])
+ }))
+ results.sort((a,b)=>a[4]-b[4])
+ function list(arr,name){return arr.length?'<h3>'+name+'　'+arr.length+' 筆</h3>'+arr.map(([term,desc,idx,row])=>'<button class="found" onclick="jumpTo('+idx+','+row+')"><span>第 '+String(idx).padStart(2,'0')+' 格 · 第 '+row+' 行 →</span><b>'+esc(term.trim())+'</b><p>'+esc(desc)+'</p></button>').join(''):''}
+ $('matches').innerHTML=(list(vocab,'名詞速查')+list(results,'逐行講解'))||'<p>找不到相符的內容。試試一個較短的詞，例如 price 或價格。</p>'
+}
+function enlarge(){
+ $('largeName').textContent=steps[i].n+'　'+steps[i].name
+ $('bigStage').appendChild(document.querySelector('#demo .extra'))
+ $('largeBox').showModal()
+}
+$('largeBox').addEventListener('close',()=>{const a=$('bigStage').firstElementChild;if(a)$('demo').appendChild(a)})
+
+
+function openMenu(){if(!$('menuBox').open){$('menuBox').showModal();$('menuBox').scrollTop=0}}
+function closeMenu(){if($('menuBox').open)$('menuBox').close()}
+function zoom(d){z=Math.max(-2,Math.min(5,z+d));document.documentElement.style.setProperty('--zoom',1+z/10)}
+async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('fullscreen').textContent='請按 F11'}}
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕'})
+$('agenda').innerHTML=units.map((u,n)=>'<section class="unit"><small>'+u.time+(n===3?'　結束後休息 10 分鐘':'')+'</small><h3>'+esc(u.name)+'</h3>'+steps.map((s,j)=>s.u!==n?'':'<button id="b'+j+'" onclick="go('+j+')"><b>'+s.n+'</b>'+esc(s.name)+'</button>').join('')+'</section>').join('')
+
+function highlight(x){
+ if(x.trim().startsWith('#'))return '<span class="comment">'+esc(x)+'</span>'
+ return x.split(/(""".*|"(?:[^"\\]|\\.)*"|\b(?:if|for|in|else|with|as|import|from|True|False|None)\b|\b\w+(?=\())/g).map((v,j)=>j%2===0?esc(v):'<span class="'+(v.startsWith('"')?'str':/^(if|for|in|else|with|as|import|from|True|False|None)$/.test(v)?'kw':'fn')+'">'+esc(v)+'</span>').join('')
+}
+async function copySrc(){
+ let b=$('copy'),src=steps[i].src
+ try{await navigator.clipboard.writeText(src);b.textContent='已複製'}
+ catch{let el=document.createElement('textarea');el.value=src;document.body.append(el);el.select();b.textContent=document.execCommand('copy')?'已複製':'請在 Colab 看原碼';el.remove()}
+ setTimeout(()=>b.textContent='複製程式',1400)
+}
+function go(j,line){
+ if(j<0||j>=steps.length)return
+ closeMenu();i=j;const s=steps[i],lines=s.src.split('\n')
+ history.replaceState(null,'','#'+s.n)
+ document.title=s.n+' '+s.name+'｜課堂投影版'
+ $('count').textContent=s.n+' / 27';$('progress').firstElementChild.style.width=(j+1)*100/27+'%'
+ $('next').disabled=i===26;$('prev').disabled=i===0
+ steps.forEach((v,t)=>$('b'+t).setAttribute('aria-current',String(t===i)))
+ let teacher=''
+ 
+ $('view').innerHTML='<div class="between meta"><span>'+esc(units[s.u].name)+'</span><span>'+s.time+'　·　'+s.m+' 分鐘</span></div>'+
+ '<h1><span class="n">'+s.n+'</span>'+esc(s.name)+'</h1><p class="speech">'+esc(s.say)+'</p>'+
+ '<div class="pair"><section class="lesson"><div class="codehead between"><div>Colab 第 '+s.n+' 格　<span>點一行看說明</span></div><button id="copy" class="darkbtn" onclick="copySrc()">複製程式</button></div>'+
+ '<div class="src" id="src">'+lines.map((x,m)=>'<button class="line" id="l'+m+'" aria-label="第 '+(m+1)+' 行 '+esc(x).replaceAll('"','&quot;')+'" onclick="focusLine('+m+',true)"><span class="ln">'+(m+1)+'</span><code>'+highlight(x)+'</code></button>').join('')+'</div>'+
+ '<details class="result"><summary>查看'+(i===25?'下載提示':i===18?'預設輸出':'範例輸出')+'</summary><pre>'+esc(s.output)+'</pre></details></section>'+
+ '<section class="paper explain"><div class="exhead between"><span id="rowcount"></span><div class="flex"><button id="up" onclick="focusLine(k-1,true)">↑ 上一行</button><button id="down" onclick="focusLine(k+1,true)">↓ 下一行</button></div></div><div class="exbody" aria-live="polite" id="why"></div></section></div>'+
+ '<div id="demo"></div><section class="task"><strong>'+(i===18?'一起看示範':i===26?'最後挑戰':'換你試試')+'</strong><div>'+esc(s.action.replace(/^動手做 \d+　|^最後挑戰　/,''))+'</div></section>'+
+ (i===12?'<div class="rest">01:20–01:30　休息 10 分鐘。保留 Colab 分頁，回來從第 14 格繼續。</div>':'')+
+ teacher+'<details class="full"><summary>展開本格全部 '+lines.length+' 行說明</summary>'+s.explain.map(([a,b,c],m)=>'<article><pre>'+String(m+1).padStart(2,'0')+'　'+esc(lines[m])+'</pre><h3>'+esc(a)+'</h3><p>'+esc(b)+'</p><p>'+esc(c)+'</p></article>').join('')+'</details>'+
+ '<footer class="between"><button onclick="openMenu()">課程目錄</button><span class="helpbar">← → 換程式格　　↑ ↓ 換行　　M 開啟目錄　　/ 查語法</span>'+(i===26?'<button class="primary" onclick="go(0)">回到第 01 格</button>':'<button class="primary" onclick="go(i+1)">下一格　'+steps[i+1].n+' →</button>')+'</footer>'
+ renderDemo();focusLine(line??s.focus-1,false);lab.invite(s.n);window.scrollTo(0,0)
+}
+function focusLine(m,fromUser){
+ const s=steps[i]
+ if(m<0||m>=s.explain.length)return
+ k=m
+ const [title,body,example]=s.explain[k]
+ $('why').innerHTML='<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><p class="example">'+esc(example)+'</p>'
+ $('rowcount').textContent='第 '+(k+1)+' / '+s.explain.length+' 行'
+ $('up').disabled=k===0;$('down').disabled=k===s.explain.length-1
+ document.querySelectorAll('.line').forEach((b,t)=>{b.classList.toggle('active',t===k);b.setAttribute('aria-pressed',String(t===k))})
+ const box=$('src'),active=$('l'+k),a=active.getBoundingClientRect(),b=box.getBoundingClientRect()
+ if(a.top<b.top||a.bottom>b.bottom)box.scrollTop+=a.top-b.top-(b.height-a.height)/2
+ if(fromUser){
+   const anchor=document.querySelector('.pair').getBoundingClientRect()
+   const hh=document.querySelector('header').offsetHeight
+   if(anchor.top<hh-2||(anchor.bottom>innerHeight && anchor.top>hh+24))window.scrollBy(0,anchor.top-hh-12)
+ }
+}
+const books=[['Python 起步','18.5',4],['網頁實作','32.0',5],['FHIR 圖解','24.0',3]]
+const demos={
+ 7:['先選位置，再讀欄位',['shelf','[1]','["price"]']],
+ 9:['跟著 book 走一輪'],10:['看每一輪交給 print 的值'],12:['逐本核對比較結果'],13:['看 if 決定是否顯示'],27:['原始程式的三輪變化'],
+ 11:['同樣查 stock，結果由哪裡來',['缺少鍵','缺少鍵，有預設值','有鍵，值是 None']],
+ 15:['拆開第 2 行，看看資料怎麼變',['① html','② "html.parser"','③ soup']],
+ 16:['同一個 a，三種讀法',['link','link.get_text()','link["title"]']],
+ 17:['跟著價格走一遍',['tag','text','number','price','price + 1']],
+ 18:['每輪多一列'],23:['依序打開第一筆資料',['bundle','["entry"]','[0]','["resource"]','["id"]']],
+ 24:['從搜尋結果整理出兩列',['第一筆','第二筆']]
+}
+function renderDemo(){
+ const v=demos[i+1];if(!v)return
+ $('demo').innerHTML='<section class="extra"><div class="between"><h3>'+v[0]+'</h3><div class="cluster"><div class="choice">'+buttons(v[1]||['第 1 輪','第 2 輪','第 3 輪'],'demoAt')+'</div><button class="expand" onclick="enlarge()">放大示範 ↗</button></div></div><div class="visual" id="visual" aria-live="polite"></div></section>'
+ demoAt(i===14?1:0)
+}
+function demoAt(t){
+ document.querySelectorAll('.choice button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===t)))
+ let left='',right=''
+ const n=i+1
+ if(n===15){
+  left=[steps[13].src.split('\n').slice(1,5).join('\n'),'article 〔class="product_pod"〕\n├─ h3\n│  └─ a 〔title="Python 起步"〕 → Python…\n└─ p 〔class="price_color"〕 → £18.50','soup.select("article.product_pod")\n  ↓\ncards[0]    cards[1]    cards[2]'][t]
+  right=['第一個參數沒有引號。Python 從變數 html 拿到剛才存的三張卡片。圖中只節錄第一張，整份輸入仍是一段字串。','第二個參數是工具名稱。指定解析器後，Beautiful Soup 把文字整理成樹狀結構。看這張卡，h3 和 p 同層，a 在 h3 裡。','等號左邊的 soup 記住整份解析結果。我們現在能用 select 找出三張卡，原來的 html 也還保留著。'][t]
+ }else if(n===7){
+  left=['shelf → [ 第一本, 第二本, 第三本 ]','shelf[1] → {"title": "網頁實作", "price": 32.0, "stars": 5}','shelf[1]["price"] → 32.0'][t]
+  right=['先看最外層，這是一份清單。','用索引 1 選第二本，拿到完整字典。','用文字鍵 "price" 選這本書的價格。'][t]
+ }else if(n===11){
+  left=['{}.get("stock") → None','{}.get("stock", "未知") → 未知','{"stock": None}.get("stock", "未知") → None'][t]
+  right=['這裡用空字典 {} 代表沒有庫存欄位的例子。沒給預設值，所以得到 None。','沒有這個鍵，才會用第二個參數給的文字。','鍵已經存在，直接回傳它存的 None。'][t]
+ }else if(n===16){
+  left=['<a title="Python 起步">Python…</a>','Python…','Python 起步'][t]
+  right=['這是整個元素，先看屬性和內文各在哪裡。','這是兩個標籤之間的文字，包含網頁原有的省略號。','這是寫在開始標籤裡的 title 屬性值。'][t]
+ }else if(n===17){
+  left=['<p class="price_color">£18.50</p>','"£18.50"','"18.50"','18.5','19.5'][t]
+  right=['目前拿到整個 p 元素。','取出內文後得到字串，英鎊符號也在裡面。','去掉開頭的 £ 之後仍然是字串。','轉成浮點數，可以開始運算。','加一後印出 19.5。原本的 price 仍為 18.5。'][t]
+ }else if(n===18){
+  left='rows = [\n'+books.slice(0,t+1).map(([name,p])=>'    {"書名": "'+name+'", "價格": '+p+'}').join(',\n')+'\n]'
+  right='第 '+(t+1)+' 輪把「'+books[t][0]+'」的書名和價格放在同一個字典。加到清單末端後，rows 已有 '+(t+1)+' 筆。'
+ }else if(n===23){
+  left=['bundle','bundle["entry"]','bundle["entry"][0]','bundle["entry"][0]["resource"]','bundle["entry"][0]["resource"]["id"]'][t]+'\n↓\n'+['{"resourceType": "Bundle", "type": "searchset", "entry": […]}','[{"resource": …}, {"resource": …}]','{"resource": …}','{"resourceType": "Patient", "id": "0001", …}','"0001"'][t]
+  right=['最外層是 Bundle 字典。圖中的 … 表示把其他內容暫時省略。','取出 entry 清單，持有兩個項目。','位置 0 是第一個項目，外面還有一層 resource。','這時才拿到病人，id 和 name 都在這層。','最後只留下第一筆資源的識別碼。'][t]
+ }else if(n===24){
+  left=t?'p["name"][0]["text"] → 陳小海\np.get("gender", "未提供") → 未提供':'p["name"][0]["text"] → 林小晴\np.get("gender", "未提供") → female'
+  right=t?'第二筆沒有 gender，於是這一列用預設的文字補上。':'第一筆本來就有 gender，直接使用原始值。'
+ }else{
+  const [title,p,stars]=books[t],ok=Number(p)<=25
+  left='book = shelf['+t+']\n{"title": "'+title+'", "price": '+p+', "stars": '+stars+'}'
+  right=n===9?'print(book) 印出這一輪完整的字典。這一輪的三個鍵都在。':n===10?'這一輪顯示「'+title+' '+p+'」。'+(t===2?'走完整個迴圈，最後一行才會再印「最後一本 FHIR 圖解」。':'迴圈還沒結束。'):p+' ≤ 25 得到 '+(ok?'True':'False')+'。'+(n===12?'這一格直接印出書名和判斷結果。':ok?'執行 print，顯示「'+title+(n===13?' '+p:'')+'」。':'本輪略過 print，繼續看下一本。')
+ }
+ $('visual').innerHTML='<pre>'+esc(left)+'</pre><p>'+esc(right)+'</p>'
+}
+document.addEventListener('keydown',e=>{
+ if(!$('lab').hidden||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return
+ if(e.key==='/'){e.preventDefault();showFind();return}
+ if(e.key.toLowerCase()==='m'){openMenu();return}
+ const actions={ArrowLeft:()=>go(i-1),ArrowRight:()=>go(i+1),ArrowUp:()=>focusLine(k-1,true),ArrowDown:()=>focusLine(k+1,true)}
+ if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]()}
+})
+const lab=(()=>{
+const [lessons,D,refs]=[[{"num":"00","title":"準備兩條練習路線","prior":"第 19 格 · GET 請求","mins":2,"focus":4,"say":"今天手邊有三種資料。一般網頁要先找標籤，天氣 API 已把預報整理成欄位，FHIR 還規定了資源種類和關聯方式。三種都能用 GET 讀取。先用內建資料練習，再由老師按一次按鈕連線比對。","task":"在 Colab 開啟 07，先執行 00 的兩格。選 A 路線練習換網站，或直接從 F1 開始，兩條路線互不依賴。","src":"import requests\nimport pandas as pd\nfrom bs4 import BeautifulSoup\nonline = False\nbase = \"https://r4.smarthealthit.org\"\ndef get(url, params=None):\n    r = requests.get(url, params=params, timeout=10)\n    print(\"HTTP\", r.status_code)\n    r.raise_for_status()\n    return r","notes":["沿用第 19 格的 requests。它負責透過網路讀取指定網址，這一行只載入工具。","沿用第 20 格。等一下要把天氣和量測資料各自排成一張表。","和第 15 格一樣，這個工具用來解析 HTML。已整理好的 JSON 可以直接用鍵讀取。","False 先使用自製資料。要連線才改為 True，重新執行這格和所選範例。不要輸入姓名、病歷號、金鑰或醫院網址。","base 是 SMART Health IT 公開教學站的根網址，後面接上 /metadata 或 /Observation 就能問不同的事。","def 建立可重複呼叫的函式，取名 get。url 是網址，params 是查詢條件。省略條件時用 None。下方縮排的程式等到呼叫才會跑。","等號左邊的 params 是 requests 的選項，右邊是我們收到的條件字典。requests 會把條件組成網址。連線和等待讀取資料都設 10 秒逾時。","顯示狀態碼。200 表示請求成功，還要檢查收到的資料種類和內容。","遇到 4xx 或 5xx 就停下這一格。若被限制存取或網路不穩，改回 False，再從 00 重跑所選路線。","return 把回應交回呼叫的地方。HTML 用 .content 取得內容，JSON 用 .json() 轉成 Python 的字典或清單。"],"output":"執行完 00a 和 00b → 已準備好兩條練習路線","library":"00b 是課堂資料包。quote_demo 模擬兩張 HTML 卡片，weather_demo 放兩座城市的自製預報，cap_demo 是精簡的伺服器能力範例，examples 依 LOINC 代碼放入量測和病人。demo_search 只用於內建資料。source[:amount] 從開頭切出指定筆數，source[3:] 從位置 3 拿到最後。若只取一筆就改用 source[4:]。extend 把挑到的病人逐項加到本頁，最後 return 傳回一份搜尋結果。","before":"先執行 00a 和 00b，只要一次。切換 online 後重跑 00a 及要看的分支。"},{"num":"A1","title":"從書店換到名言網站","prior":"第 15–18 格 · B1-4 CSS 選擇器","mins":4,"focus":7,"say":"先找出一筆資料的界線。書店的一筆是一本書，名言網站的一筆是一張引言卡。這次只讀作者和標籤數，先選定一張卡，再從卡片裡找資料，作者就不會跟別張的標籤混在一起。","task":"先在投影網頁 A1 切換兩個網站，指出外層卡片和內層欄位。再把最後一行改成只顯示作者。想換其他網站時，先確認條款及存取限制，再檢查原始 HTML 裡有沒有目標資料。","src":"page = quote_demo\nif online:\n    page = get(\"https://quotes.toscrape.com/\").content\nsite = BeautifulSoup(page, \"html.parser\")\nfor card in site.select(\"div.quote\"):\n    author = card.select_one(\"small.author\")\n    tags = card.select(\"a.tag\")\n    if author is not None:\n        print(author.get_text(strip=True), len(tags))","notes":["00 已準備兩張自製卡片。先把範例網頁交給 page，就算不上網也能完成下面的步驟。","只有 00 的開關是 True，才執行下一行。以下只讀公開練習站的首頁一次。","呼叫 00 的 get，把回應的內容交給 page。這次讀到的是 HTML，還要先解析。","Python 內建的 HTML 解析器辨認標籤和包含關係。網站換了，這行的做法與第 15 格相同。","div 是一個區塊，緊接著的 .quote 指定 class。select 找出全部引言卡，for 每輪只處理其中一張。","在這一張卡裡找第一個 class 包含 author 的 small 元素。找不到時得到 None。","同一張卡可以有多個主題。取出所有 class 包含 tag 的 a 元素，沒有主題就得到空清單。","is not None 在這裡表示確實找到了作者標籤。先檢查，就不會對不存在的標籤呼叫方法。","作者取乾淨的文字，主題用 len 數個數。這張卡可能有兩個主題，下一張可能只有一個。"],"output":"小安 2\n小晴 1","before":"先跑 00。換站練習可單獨做。"},{"num":"A2","title":"取得台北三天的天氣預報","prior":"第 19、20 格 · GET 與 DataFrame","mins":3,"focus":11,"say":"如果目標是做一個城市天氣看板，我們需要的是每天的日期、最高溫和最低溫。Yahoo 台灣條款限制未經明確事前允許的自動擷取。這裡改從 Open-Meteo 取得預報。它直接提供 JSON，接下來用欄位名稱讀取就好。","task":"先看內建預報，再到投影網頁按「查詢天氣」比對。試著換成高雄，找出程式裡要一起改的城市和座標。日期採台灣時間，數值是預報，並非測站即時觀測。","src":"city = \"台北\"\npoints = {\"台北\": [25.04, 121.56], \"高雄\": [22.63, 120.30]}\nparams = {\n    \"latitude\": points[city][0],\n    \"longitude\": points[city][1],\n    \"daily\": \"temperature_2m_max,temperature_2m_min\",\n    \"timezone\": \"Asia/Taipei\",\n    \"forecast_days\": 3\n}\nweather = weather_demo[city]\nif online:\n    weather = get(\"https://api.open-meteo.com/v1/forecast\", params).json()\ndays = pd.DataFrame(weather[\"daily\"])\nprint(days)","notes":["用文字指定要查的城市。鍵名要與下一行完全相同，可以換成「高雄」。","一個字典存兩組示範位置。每組第一個數字是緯度，第二個是經度，代表市區附近的一個點。","把這次想問的條件寫成字典。鍵名由 API 文件規定，自行更改可能讓服務看不懂。","先用 city 從字典選城市，再用位置 0 取緯度。這和第 7 格先選一本再選欄位的讀法相似。","同一個城市的第二個數字是經度。改變 city 時兩個座標會一起換。","daily 表示每日預報。這裡的逗號在字串裡，告訴 API 我們要離地兩公尺氣溫的日最高和日最低兩欄。","用台灣時間決定一天的起訖，日期才符合本地的日曆。","這次只要含今天在內的三天。內建練習也有三個日期，都是自製數字。","關閉查詢條件字典。現在 params 收集了地點、要看的欄位、時區與天數。","預設先從 00 的自製資料挑出這個城市。練習日期與數字固定，不能當成今天的天氣。","如果要向服務取得最新預報，才用下一行的回應取代範例。","把網址和條件交給 get，收到回應後用 .json() 轉成字典。這裡沒有要找的 HTML 標籤。","daily 裡三份等長清單分別是日期、最高溫和最低溫。表格會把相同位置的三個值排在同一列。","檢查每列是否對應一天。預設溫度單位是攝氏，回應裡的 daily_units 也會說明每欄的單位。"],"output":"time  temperature_2m_max  temperature_2m_min\n0  2026-06-01                  29                  23\n1  2026-06-02                  30                  24\n2  2026-06-03                  33                  25","before":"先跑 00。可跳過 A1。"},{"num":"A3","title":"用原本的預算篩選做天氣看板","prior":"第 21 格 · B1-7 DOM、B2-4 Fetch","mins":3,"focus":3,"say":"想像我們要替戶外活動做一個看板，只標出預報最高溫達到自訂門檻的日期。之前挑書是比較價格，現在換成比較最高溫。資料已經在手上，調門檻不需要重新上網。","task":"把門檻從 30 調到 32。觀察保留的日期，再到投影網頁切到 JavaScript 看網頁怎麼把同一批結果顯示出來。門檻只是程式練習用的數字。","src":"limit = 30\nkeep = days[\"temperature_2m_max\"] >= limit\nprint(days.loc[keep])","notes":["把顯示門檻放進變數 limit，單位為攝氏度。改數字就能換一個條件。","先取每日最高溫這一欄，再逐列判斷是否大於或等於門檻。剛好等於門檻也會保留。","和第 21 格相同，loc 保留 True 的列。沒有符合的日期會看到空表格，原本的 days 仍在。"],"js":"const daily = weather.daily\nconst dates = []\ndaily.time.forEach((day, i) => {\n  if (daily.temperature_2m_max[i] >= limit) {\n    dates.push(day)\n  }\n})\ndocument.querySelector(\"#summary\").textContent = dates.join(\"、\") || \"沒有符合的日期\"","jsnotes":["天氣回應 weather 在 Python 寫成 weather[\"daily\"]，JavaScript 的物件也可以用點號取 daily。","準備一個空陣列，收集符合條件的日期。和 Python 的空清單一樣，現在裡面沒有資料。","forEach 依序處理日期。day 是這次的日期，i 是它的位置，第一筆從 0 開始。箭頭後面是每次要做的工作。","用同一個位置 i 找到這天的最高溫，和網頁上選的門檻比較。","符合就把日期加到陣列尾端。JavaScript 的 push 對應 Python 清單的 append。","關閉 if。沒有通過的日期就不會被加入。","先結束每一輪要做的程式，再關閉 forEach 的括號。","找到 id 為 summary 的網頁元素，把日期用頓號接成字串後放入。若字串是空的，用 || 後面的文字提示。"],"output":"time  temperature_2m_max  temperature_2m_min\n1  2026-06-02                  30                  24\n2  2026-06-03                  33                  25","before":"先跑 00 → A2。門檻改完只重跑 A3。"},{"num":"F1","title":"連上測試站，先讀伺服器能力","prior":"B2-2 REST · C1-4 回應驗證","mins":2,"focus":4,"say":"還記得我們用 GET 讀取書店嗎？這次請伺服器先介紹自己。根網址後面接 /metadata，回應會列出它的 FHIR 版本和可用的資源。先確認這裡提供 Observation，再繼續查量測。","task":"在投影網頁按「讀取能力」，核對資源種類、版本和 Observation 的互動方式。若回到內建資料，請清楚告訴同學目前看到的是精簡範例。","src":"cap = cap_demo\nif online:\n    cap = get(base + \"/metadata\").json()\nprint(cap[\"resourceType\"], cap[\"fhirVersion\"])\nfor kind in cap[\"rest\"][0][\"resource\"]:\n    if kind[\"type\"] == \"Observation\":\n        for action in kind.get(\"interaction\", []):\n            print(action[\"code\"])","notes":["先使用 00 的精簡能力說明。cap 是 capability 的簡寫，代表這台伺服器宣告的功能。","在 00 打開開關，才發出下方這個 GET。這一步完全沒有傳送病人資訊。","把根網址和 /metadata 接起來。回傳 JSON 轉成字典，可以依照鍵名取出內容。","先確認是 CapabilityStatement，再看 fhirVersion。4.0.x 表示這裡示範的 R4 系列。","從第一組 REST 設定取出支援資源的清單。每輪 kind 是描述一種資源能力的字典。","兩個等號是比較。只在這筆能力資料描述 Observation 時，才進入下一層。","逐項讀取這個資源支援的互動。若沒有 interaction，預設用空清單，就不會進入迴圈。","read 代表可依 ID 讀單筆，search-type 代表可搜尋這類資源。實際存取仍依站方的權限設定。"],"output":"CapabilityStatement 4.0.0\nread\nsearch-type","before":"先跑 00。天氣與書店都可以跳過。"},{"num":"F2","title":"用 LOINC 代碼搜尋量測紀錄","prior":"第 23 格 · B2-7、B2-8、B2-9","mins":3,"focus":5,"say":"先從量測紀錄出發。請伺服器找三筆身高量測，順便把這幾筆指向的 Patient 一起帶回來。結果最外面是一個搜尋用的 Bundle。先看回來幾筆，再把「一併帶回 Patient」關掉，比較結果。","task":"先使用內建資料，將每頁筆數改為 2，再分別開關「一併帶回 Patient」。切到公開站時，按一次「查詢 FHIR」才會送出選好的條件。","src":"code = \"8302-2\"\namount = 3\ninclude = True\nparams = {\"code\": \"http://loinc.org|\" + code, \"_count\": amount}\nif include:\n    params[\"_include\"] = \"Observation:subject\"\nif online:\n    result = get(base + \"/Observation\", params).json()\nelse:\n    result = demo_search(code, amount, include)\nprint(result[\"resourceType\"], result[\"type\"])\nprint(\"本頁項目\", len(result.get(\"entry\", [])))","notes":["LOINC 為同一種觀察項目提供共通代碼。8302-2 是身高，29463-7 是體重。中間有短橫線，所以用字串保留原樣。","希望這一頁最多有三筆符合條件的 Observation。本課練習可用 1、2、3。","True 表示也想拿到關聯的 Patient。改成 False 只查量測，不要求另外帶回病人。","直線符號 | 前面是代碼系統，後面是代碼。加號把兩段文字接起來。_count 是每頁想要的符合項目上限。","只有開啟帶回關聯資源時，才多加下一行的查詢條件。","在條件字典中新增一個鍵。從 Observation 的 subject 這個搜尋參數，請伺服器一起帶回被它參照的資源。","選擇使用公開測試站，或下方的合成練習資料。這格需要先跑 00，無須先做天氣題。","網址到資源類型為止，再帶查詢條件。這是 search，成功時預期取得一個 Bundle。","開關是 False，就在自己這台執行環境組出教學用的搜尋結果，不發出請求。","00 的練習工具依相同選項建立小型範例。故意讓兩筆量測共用同一位病人，並把順序打亂。","搜尋成功時會看到 Bundle 和 searchset。resourceType 指外層的種類，type 說明這個集合的用途。","計算本頁所有項目，包括附帶回來的資料。若查無結果，可能沒有 entry，這時改數空清單。"],"js":"async function fetchJSON(url) {\n  const r = await fetch(url, { signal: AbortSignal.timeout(10000) })\n  if (!r.ok) throw new Error(\"HTTP \" + r.status)\n  return await r.json()\n}","jsnotes":["宣告一個可以等待網路回應的函式。傳進來的 url 是畫面上組好的查詢網址。","fetch 預設使用 GET。await 等回應，signal 指定一萬毫秒後停止等待，避免網路不穩時一直轉圈。","有收到回應也可能是 404 或 500。驚嘆號代表否定，失敗時拋出錯誤交給呼叫的按鈕處理。","把回應內容解析成 JavaScript 物件，交回呼叫它的地方。對應 Python 的 r.json()。","結束函式定義。按下查詢按鈕時，網頁才會呼叫它。"],"output":"Bundle searchset\n本頁項目 5","before":"先跑 00。換條件後依序重跑 F2 → F3 → F4 → F5。"},{"num":"F3","title":"拆開 Bundle，分清主結果與附帶資料","prior":"第 23、24 格 · B2-11 Bundle","mins":4,"focus":6,"say":"以前我們在 entry 裡直接找 Patient。這回裡面同時有量測紀錄和病人，所以先看每一項的 search.mode。match 是符合搜尋的量測，include 是跟著參照一起帶回來的資料。把這兩疊分開，下一步才知道怎麼配對。","task":"切換任一筆項目，對照 search.mode 與 resourceType。再看本頁符合筆數和本頁全部項目數。若要找下一頁，應看 Bundle.link 中 relation 為 next 的連結。","src":"observations = []\npatients_by_ref = {}\nfor entry in result.get(\"entry\", []):\n    item = entry.get(\"resource\", {})\n    mode = entry.get(\"search\", {}).get(\"mode\")\n    if mode == \"match\" and item.get(\"resourceType\") == \"Observation\":\n        observations.append(item)\n    if mode == \"include\" and item.get(\"resourceType\") == \"Patient\" and item.get(\"id\"):\n        key = \"Patient/\" + item[\"id\"]\n        patients_by_ref[key] = item\nprint(\"量測\", len(observations), \"病人\", len(patients_by_ref))","notes":["這份清單用來收集本頁符合條件的量測紀錄，做法和第 18 格的 rows 一樣。","這是空字典。稍後用 Patient/p1 這樣的參照文字當鍵，存入它對應的病人資料。","拿到搜尋結果的項目清單。若清單為空，不進迴圈，程式照樣能往下走。","每一項可能包著不同種類的資源。找不到 resource 時先給空字典，後面就還能用 get 檢查。","search 和 resource 在同一層。先拿到 search 字典，才從裡面讀 mode。沒有提供時得到 None。","and 表示左右兩個條件都成立。本示範只收明確標成 match 的 Observation，未標 mode 就不自行猜測。","把這一筆量測加入清單，保留稍後要用的 subject 和 valueQuantity。","同一個迴圈再檢查這筆是否為附帶回來且有 ID 的 Patient。這裡不讀姓名或聯絡資料。","若 ID 是 p1，組成 Patient/p1。這與下一頁會看到的相對參照格式一致。","用這段文字當字典的鍵。相同的 Patient 可以供多筆量測查找，順序不重要。","分別數量測筆數與不同的病人鍵數。兩筆量測可能屬於同一個人，兩個數字可以不同。"],"output":"量測 3 病人 2","before":"先跑 00 → F2。這格只整理資料，不再連線。"},{"num":"F4","title":"沿著 subject.reference 配對病人","prior":"第 24 格 · B2-5 Reference","mins":4,"focus":6,"say":"一筆量測上寫著 Patient/p1。我們就去找資源種類是 Patient、id 是 p1 的那一筆。兩邊都對上了，才可以說找到了這次回應裡的病人。把 Patient 的排列順序換掉，配對結果也應該相同。","task":"點選量測看兩條路徑怎麼對上。回到 F2 關掉帶回 Patient，重新查詢後再看這一頁。這次量測還在，只是無法從同一份回應找到病人。","src":"measurements = []\nfor obs in observations:\n    ref = obs.get(\"subject\", {}).get(\"reference\")\n    person = patients_by_ref.get(ref)\n    quantity = obs.get(\"valueQuantity\", {})\n    measurements.append({\n        \"量測值\": quantity.get(\"value\"),\n        \"單位\": quantity.get(\"unit\"),\n        \"本頁配對\": person is not None\n    })\nprint(pd.DataFrame(measurements))","notes":["建立整理結果的空清單。後面每筆 Observation 會產生一列。","依序拿出 F3 已經篩選過的每筆量測。這裡不會拿附帶的 Patient 當成量測。","先取 subject 字典，再讀 reference。這段文字指出量測的對象，像 Patient/p1。","用參照去 F3 建好的字典查。找到就取得病人字典，沒對上則得到 None。","先把數值和單位所在的字典取出。沒有這個欄位時用空字典，不要把沒量到的值補成 0。","大括號建立一筆新資料，小括號表示要交給 append。下面三個鍵就是我們想投影的三個欄名。","value 是測得的數字。用 get 讀取時，如果沒有這個數字就會得到 None。","從原始資料讀取實際單位，不能因為選了身高就直接假設全部都是公分。","用 True 或 False 告訴大家這頁有沒有找到相符的病人，不必輸出病人的姓名或識別碼。","先關閉這一列的字典，再完成加入清單的動作。這行仍在 for 裡面。","離開迴圈後再排成表格。若是空表，先看 F2 的項目數以及 F3 的 mode。"],"output":"量測值  單位  本頁配對\n0  163  cm  True\n1  171  cm  True\n2  164  cm  True","before":"先跑 00 → F2 → F3。若沒有 observations，請補跑 F3。"},{"num":"F5","title":"從搜尋結果讀回一筆 Observation","prior":"B2-3、B2-4 · C1-4 回應驗證","mins":3,"focus":6,"say":"搜尋有點像拿到一份目錄。我們從中取出第一筆量測的 id，再把 id 接在資源種類後面，送出第二次 GET。成功時直接拿到 Observation。這次要讀的是它自己的 id，別拿 subject 指向的 Patient 編號來查。","task":"先在 F2 搜尋，再在投影網頁按「讀取第一筆」。對照搜尋與單筆回應的 resourceType。在投影網頁切換「查無符合」和「單筆不存在」，練習區分空清單與錯誤。","src":"if observations:\n    first = observations[0]\n    obs_id = first[\"id\"]\n    one = first\n    if online and not obs_id.startswith(\"demo-\"):\n        one = get(base + \"/Observation/\" + obs_id).json()\n    print(one[\"resourceType\"], one[\"id\"] == obs_id)\n    print(one.get(\"status\"))\nelse:\n    print(\"這頁沒有可讀取的量測\")","notes":["先看清單有沒有至少一筆，才可以取出位置 0。只有第一筆會被用於本次示範。","這一筆是 F3 選出的第一份量測資源，這時已經不需要再拆 entry。","讀這份 Observation 自己的資源 ID。它和 subject.reference 裡的病人 ID 用途不同。","在離線模式，先用清單裡這份單一資源示範外層結構，不會真的再連線。","確定是連線模式，而且這個 ID 並非內建範例的代號，才會真的讀取。切換模式後請重跑 F2、F3。","路徑多出一段資源 ID，這叫 read。成功時單筆資源就在最外層。","印出資源種類，並核對讀回的 ID 和剛剛選的 ID 是否相同。不需要在螢幕上顯示原始 ID。","這是量測紀錄本身的狀態，例如 final。它和網路請求的 HTTP 200 各自說明不同的事情。","和第一行的 if 對齊。若搜尋清單為空，就走下面這一條路。","畫面會顯示提示，沒有資料時不繼續查詢，也不會發生取位置 0 的錯誤。"],"output":"Observation True\nfinal","before":"先跑 00 → F2 → F3。需要單筆資料時才執行。"}],{"quote":"\u003cdiv class=\"quote\">\u003csmall class=\"author\">小安\u003c/small>\u003ca class=\"tag\">閱讀\u003c/a>\u003ca class=\"tag\">旅行\u003c/a>\u003c/div>\n\u003cdiv class=\"quote\">\u003csmall class=\"author\">小晴\u003c/small>\u003ca class=\"tag\">學習\u003c/a>\u003c/div>","weather":{"台北":{"daily_units":{"temperature_2m_max":"°C","temperature_2m_min":"°C"},"daily":{"time":["2026-06-01","2026-06-02","2026-06-03"],"temperature_2m_max":[29,30,33],"temperature_2m_min":[23,24,25]}},"高雄":{"daily_units":{"temperature_2m_max":"°C","temperature_2m_min":"°C"},"daily":{"time":["2026-06-01","2026-06-02","2026-06-03"],"temperature_2m_max":[32,34,31],"temperature_2m_min":[25,26,25]}}},"cap":{"resourceType":"CapabilityStatement","fhirVersion":"4.0.0","rest":[{"resource":[{"type":"Observation","interaction":[{"code":"read"},{"code":"search-type"}]}]}]},"bundles":{"8302-2":{"resourceType":"Bundle","type":"searchset","total":3,"entry":[{"search":{"mode":"match"},"resource":{"resourceType":"Observation","id":"demo-8302-2-1","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"8302-2"}]},"subject":{"reference":"Patient/p1"},"valueQuantity":{"value":163,"unit":"cm"}}},{"search":{"mode":"match"},"resource":{"resourceType":"Observation","id":"demo-8302-2-2","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"8302-2"}]},"subject":{"reference":"Patient/p2"},"valueQuantity":{"value":171,"unit":"cm"}}},{"search":{"mode":"match"},"resource":{"resourceType":"Observation","id":"demo-8302-2-3","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"8302-2"}]},"subject":{"reference":"Patient/p1"},"valueQuantity":{"value":164,"unit":"cm"}}},{"search":{"mode":"include"},"resource":{"resourceType":"Patient","id":"p2"}},{"search":{"mode":"include"},"resource":{"resourceType":"Patient","id":"p1"}}]},"29463-7":{"resourceType":"Bundle","type":"searchset","total":3,"entry":[{"search":{"mode":"match"},"resource":{"resourceType":"Observation","id":"demo-29463-7-1","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"29463-7"}]},"subject":{"reference":"Patient/p1"},"valueQuantity":{"value":55,"unit":"kg"}}},{"search":{"mode":"match"},"resource":{"resourceType":"Observation","id":"demo-29463-7-2","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"29463-7"}]},"subject":{"reference":"Patient/p2"},"valueQuantity":{"value":68,"unit":"kg"}}},{"search":{"mode":"match"},"resource":{"resourceType":"Observation","id":"demo-29463-7-3","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"29463-7"}]},"subject":{"reference":"Patient/p1"},"valueQuantity":{"value":56,"unit":"kg"}}},{"search":{"mode":"include"},"resource":{"resourceType":"Patient","id":"p2"}},{"search":{"mode":"include"},"resource":{"resourceType":"Patient","id":"p1"}}]}}},[["名言與書店練習站","https://toscrape.com/"],["Yahoo 台灣條款","https://legal.yahoo.com/tw/zh-hant/yahoo/terms/otos/index.html"],["Open-Meteo 預報文件","https://open-meteo.com/en/docs"],["教育用途與方案","https://open-meteo.com/en/terms"],["天氣資料授權","https://open-meteo.com/en/license"],["SMART 測試站能力","https://r4.smarthealthit.org/metadata"],["HL7 R4 搜尋與 _include","https://hl7.org/fhir/R4/search.html"],["R4 讀取與能力","https://hl7.org/fhir/R4/http.html"],["Observation","https://hl7.org/fhir/R4/observation.html"],["Reference","https://hl7.org/fhir/R4/references.html"],["LOINC 身高與體重","https://loinc.org/86641-8"],["Fetch 用法","https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"]]]
+const names=['先準備','換網站','三日天氣','篩選看板','查能力','搜尋','拆結果','配對','讀單筆']
+const base='https://r4.smarthealthit.org',urlW='https://api.open-meteo.com/v1/forecast'
+const points={'台北':[25.04,121.56],'高雄':[22.63,120.30]},codes={'8302-2':'身高','29463-7':'體重'}
+const area=$('lab')
+let N=0,storedY=0,tab='py',row=0,chosen=1,city='台北',limit=30,wResult=null,cResult=null,bResult=null,rResult=null,code='8302-2',count=3,include=true,peek=0,match=0,sim=0
+let issue={},busy='',revision=0
+const active=()=>lessons[N],num=()=>active().num
+const show=(str)=>esc(str??'未提供')
+const url=(base,params)=>base+'?'+new URLSearchParams(params)
+const fURL=()=>url(base+'/Observation',{code:'http://loinc.org|'+code,_count:count,...(include?{_include:'Observation:subject'}:{})})
+const wURL=()=>url(urlW,{latitude:points[city][0],longitude:points[city][1],daily:'temperature_2m_max,temperature_2m_min',timezone:'Asia/Taipei',forecast_days:3})
+async function fetchJSON(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(10000) })
+  if (!r.ok) throw new Error("HTTP " + r.status)
+  return await r.json()
+}
+function paintDates(weather,limit){
+const daily = weather.daily
+const dates = []
+daily.time.forEach((day, i) => {
+  if (daily.temperature_2m_max[i] >= limit) {
+    dates.push(day)
+  }
+})
+document.querySelector("#summary").textContent = dates.join("、") || "沒有符合的日期"
+}
+const linkBtn=(num,txt,cls='')=>`<button class="${cls}" onclick="lab.open('${num}')">${txt}</button>`
+function invite(id){
+ const paths={'19':['A1','A1　改抓其他網站','A2','A2　台北三日天氣'],'21':['A3','A3　把篩選條件接回網頁'],'22':['F1','F1　連上 FHIR 公開測試站'],'23':['F2','F2　送出一筆真實搜尋','F3','F3　看懂 Bundle'],'24':['F4','F4　用 Reference 配對','F5','F5　依 ID 讀回單筆'],'27':['00','延伸實作　爬蟲、天氣看板與 FHIR 查詢']}
+ const a=paths[id]
+ if(!a)return
+ document.querySelector('#view footer').insertAdjacentHTML('beforebegin',`<div class="cluster" style="margin-top:16px"><strong class="small">選讀</strong>${linkBtn(a[0],a[1]+' ↗')}${a[2]?linkBtn(a[2],a[3]+' ↗'):''}</div>`)
+}
+function open(key='00'){
+ let t=lessons.findIndex(s=>s.num===key)
+ if(t<0)return
+ if(area.hidden)storedY=window.scrollY
+ document.body.classList.add('labOn');area.hidden=false
+ N=t;row=active().focus-1;tab='py'
+ history.replaceState(null,'','#'+key)
+ const s=active()
+ document.title=key+' '+s.title+'｜'+(s.coach?'教師備課版':'課堂投影版')
+ area.innerHTML=`<div class="labbar"><div class="wrap"><button class="return" onclick="lab.exit()">← 回第 ${steps[i].n} 格</button>
+ <b>延伸實作　<span class="corebrand">${s.coach?'教師備課版　·　含解答':'Python × FHIR'}</span></b><div class="cluster">
+ <button class="darkbtn zbtn" onclick="zoom(-1)">A−</button><button class="darkbtn zbtn" onclick="zoom(1)">A＋</button><button id="labfull" class="darkbtn fsbtn" onclick="full()">切換全螢幕</button>
+ <button class="darkbtn" onclick="lab.next(-1)" ${N===0?'disabled':''}>← 上一頁</button>${N===8?linkBtn('00','回總覽'):'<button onclick="lab.next(1)">下一頁 →</button>'}</div></div></div>
+ <nav id="labnav" class="wrap" aria-label="延伸單元">${lessons.map((item,j)=>`<button onclick="lab.open('${item.num}')" aria-current="${N===j}"><b>${item.num}</b>${names[j]}</button>`).join('')}</nav>
+ <main id="labmain" class="wrap"><div class="between meta"><span>${s.prior}</span><span>選讀　${s.mins} 分鐘</span></div>
+ <h1><span class="n">${key}</span>${esc(s.title)}</h1><p class="speech">${esc(s.say)}</p>
+ <section id="labstage" class="stage"></section>
+ <section id="labcode"></section>
+ <div class="task"><strong>換你試試</strong><p>${esc(s.task)}</p></div>
+ ${s.coach?`<div class="private"><h3>教師專用　帶課提示與練習解答</h3><p>${esc(s.coach)}</p></div>`:''}
+ <details class="full"><summary>教材來源與使用範圍</summary><article><p>只有按下連線按鈕才會向指定公開站發送 GET。未填入或上傳個人資料。請勿加入院內網址或真實病歷資料。示範只讀取本頁，沒有做診斷、完整驗證或授權流程。</p><p>${refs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('　·　')}</p></article></details>
+ <footer class="between"><button onclick="lab.exit()">回到第 ${steps[i].n} 格</button>${N<8?linkBtn(lessons[N+1].num,lessons[N+1].num+'　'+names[N+1]+' →','primary'):linkBtn('00','回到兩條路線','primary')}</footer></main>`
+ stage();showCode();window.scrollTo(0,0)
+}
+function exit(){
+ area.hidden=true;area.innerHTML='';document.body.classList.remove('labOn')
+ history.replaceState(null,'','#'+steps[i].n)
+ document.title=steps[i].n+' '+steps[i].name+'｜'+(active().coach?'教師備課版':'課堂投影版')
+ window.scrollTo(0,storedY)
+}
+function next(d){if(lessons[N+d])open(lessons[N+d].num)}
+function switchCode(t){tab=t;row=t==='js'?0:active().focus-1;showCode()}
+function liveCode(s){
+ if(s.num==='A2')return s.src.replace('city = "台北"','city = "'+city+'"')
+ if(s.num==='A3')return s.src.replace('limit = 30','limit = '+limit)
+ if(s.num==='F2')return s.src.replace('code = "8302-2"','code = "'+code+'"').replace('amount = 3','amount = '+count).replace('include = True','include = '+(include?'True':'False'))
+ return s.src
+}
+function showCode(){
+ const s=active(),isJS=tab==='js',src=isJS?s.js:liveCode(s),notes=isJS?s.jsnotes:s.notes
+ const lines=src.split('\n')
+ $('labcode').innerHTML=`<div class="codebar"><h3>${s.num==='00'?'00a　載入工具':'對照程式'}</h3>
+ ${s.js?`<button aria-pressed="${!isJS}" onclick="lab.switchCode('py')">Python · Colab</button><button aria-pressed="${isJS}" onclick="lab.switchCode('js')">JavaScript · 網頁</button>`:''}
+ <small class="lineswitch">↑ ↓ 逐行說明　·　← → 換頁</small></div>
+ ${!isJS&&src!==s.src?'<div class="attention" style="margin:0 0 10px">下方程式已同步上方選項。Colab 原檔保留預設值，請把對應的設定改成畫面上的值再執行。</div>':''}
+ <div class="pair"><section class="lesson"><div class="codehead between"><div>${isJS?'網頁使用的 JavaScript':'07 延伸筆記本 · '+s.num}　<span>點一行看說明</span></div><button class="darkbtn" id="extcopy" onclick="lab.copy()">複製程式</button></div>
+ <div class="src xcode" id="xcode">${lines.map((line,t)=>`<button class="line" onclick="lab.focus(${t})"><span class="ln">${t+1}</span><code>${highlight(line)}</code></button>`).join('')}</div>
+ ${isJS?'':`<details class="result"><summary>內建資料的原始範例輸出</summary><pre>${esc(s.output)}</pre></details>`}</section>
+ <section class="paper explain"><div class="exhead between"><span id="xtag"></span><div class="flex"><button id="xup" onclick="lab.shift(-1)">↑ 上一行</button><button id="xdown" onclick="lab.shift(1)">↓ 下一行</button></div></div>
+ <div class="exbody"><p id="xwhy" aria-live="polite"></p><p class="example">${isJS?(N===3?'這段直接更新上方日期。weather 是天氣資料，limit 是自訂門檻，summary 是網頁顯示結果的元素。':'本頁按下「查詢 FHIR」就會呼叫 await fetchJSON(url)。這個網址和上方的查詢條件一致。'):esc(s.before)}</p></div></section></div>
+ <details class="full"><summary>展開全部 ${lines.length} 行講解${s.library?'與 00b 資料包說明':''}</summary>${notes.map((txt,t)=>`<article><pre>${t+1}　${esc(lines[t])}</pre><p>${esc(txt)}</p></article>`).join('')}${s.library?`<article><h3>00b</h3><p>${esc(s.library)}</p></article>`:''}</details>`
+ focus(row)
+}
+function focus(m){
+ const notes=tab==='js'?active().jsnotes:active().notes
+ if(m<0||m>=notes.length)return
+ row=m
+ const lines=[...$('xcode').querySelectorAll('button')]
+ lines.forEach((el,t)=>{el.classList.toggle('active',t===m);el.setAttribute('aria-pressed',String(t===m))})
+ $('xtag').textContent='第 '+(m+1)+' / '+lines.length+' 行';$('xwhy').textContent=notes[m]
+ $('xup').disabled=m===0;$('xdown').disabled=m===lines.length-1
+ const box=$('xcode'),r=lines[m].getBoundingClientRect(),b=box.getBoundingClientRect()
+ if(r.top<b.top||r.bottom>b.bottom)box.scrollTop+=r.top-b.top+(r.height-b.height)/2
+}
+async function copy(){
+ const b=$('extcopy'),src=tab==='js'?active().js:liveCode(active())
+ try{await navigator.clipboard.writeText(src);b.textContent='已複製'}catch{const t=document.createElement('textarea');t.value=src;document.body.append(t);t.select();b.textContent=document.execCommand('copy')?'已複製':'請在筆記本複製';t.remove()}
+ setTimeout(()=>b.textContent='複製程式',1300)
+}
+const pick=(key,value,label,sel)=>`<button data-option="${key}" aria-pressed="${String(sel)===String(value)}" onclick="lab.change('${key}','${value}')">${label}</button>`
+const live=(type,label)=>`<button class="primary" id="liveBtn" onclick="lab.online('${type}')" ${busy?'disabled':''}>${busy===type?'正在連線…':label+' ↗'}</button>`
+const box=(title,badge,body,isLive=false,err='')=>`<div class="livehead"><h3>${title}</h3><span class="stamp ${isLive?'live':err?'warn':''}" id="source" role="status">${badge}</span></div><div class="livebody">${err?`<div class="labwarn" role="alert">${esc(err)}</div>`:''}${body}</div>`
+const endpoint=v=>`<div class="endpoint">GET　${esc(v)}</div>`
+const group=items=>'<div class="flow">'+items.map(([n,label])=>'<div><b>'+show(n)+'</b><small>'+show(label)+'</small></div>').join('')+'</div>'
+function intro(){
+ return box('自由選一條路線','網頁可以直接示範',`<div class="ltwo"><div class="lbox"><strong>A　把書店的程式用在別處</strong><p>從一張引言卡開始，再把 JSON 的三天預報放進天氣看板。適合接在第 19 或 21 格。</p><div class="cluster">${linkBtn('A1','換一個網站')+linkBtn('A2','查台北天氣','primary')}</div></div>
+ <div class="lbox"><strong>F　把課堂的 Bundle 換成真實回應</strong><p>從公開站搜尋身高或體重，配對關聯的 Patient，最後讀回一筆量測。適合接在第 23 或 24 格。</p><div class="cluster">${linkBtn('F1','先讀伺服器能力')+linkBtn('F2','開始搜尋','primary')}</div></div></div>
+ <div class="attention">跟著做時請開啟 <b>07_延伸實作_天氣與FHIR.ipynb</b>，依序執行 00a、00b。畫面上的示範可獨立使用，預設不連線。只使用練習資料，請勿傳入真實個資。</div>`)
+}
+function otherSite(){
+ const isQuote=chosen===1,raw=isQuote?D.quote:'<article class="product_pod"><h3><a title="Python 起步">Python…</a></h3><p class="price_color">£18.50</p></article>'
+ const html=new DOMParser().parseFromString(raw,'text/html')
+ const selectors=isQuote?['div.quote','small.author','a.tag']:['article.product_pod','h3 a','p.price_color']
+ const cards=Array.from(html.querySelectorAll(selectors[0]))
+ const values=cards.map(c=>isQuote?[c.querySelector(selectors[1]).textContent,c.querySelectorAll(selectors[2]).length+' 個標籤']:[c.querySelector(selectors[1]).title,c.querySelector(selectors[2]).textContent])
+ return box('同樣的步驟，換一組選擇器','自製 HTML · 不連線',`<div class="control">${pick('site',0,'原本的書店',chosen)+pick('site',1,'另一個網站',chosen)}<span class="mini">先找外層 → 再找內層 → 取值或計數</span></div>
+ <div class="ltwo"><div><strong>第一張卡片的 HTML</strong><pre class="sample">${esc(cards[0].outerHTML.replaceAll('><','>\n<'))}</pre></div><div>
+ <table><tbody>${selectors.map((s,t)=>`<tr><td>${['一張卡片',isQuote?'作者文字':'書名屬性',isQuote?'所有標籤':'價格文字'][t]}</td><td><code>${s}</code></td></tr>`).join('')}</tbody></table>
+ <div class="attention">${values.map(v=>v.map(show).join('　·　')).join('<br>')}</div></div></div>
+ <p class="mini">Colab 連線練習使用 <a href="https://toscrape.com/" target="_blank" rel="noopener">ToScrape 教學站</a>。先找官方 API，確認允許的使用方式。若只有瀏覽器執行 JavaScript 後才有資料，requests 取得的 HTML 可能找不到那些欄位。</p>
+ <details class="tips"><summary>換到自己的網站時，先做這四步</summary>
+ <ol><li>先畫出想交付的表格。以本頁為例，一列代表一張卡，只要「作者」和「主題數」。</li>
+ <li>確認服務條款、授權、頻率限制與可用的官方 API。若只提供試算表或 CSV，優先使用可下載的資料。</li>
+ <li>在允許練習的網頁上，對作者按右鍵選「檢查」，向上找出會重複出現的整張卡片。再對照原始碼確認回應裡有這些標籤。</li>
+ <li>先抓一頁、印第一張、人工核對兩筆。若是空清單，先檢查狀態碼及標籤是否改版，不要一直重試。找不到允許的入口就換資料來源。</li></ol></details>`)
+}
+function weatherStage(){
+ const data=wResult||D.weather[city],d=data.daily,windowData=[...d.temperature_2m_min,...d.temperature_2m_max]
+ const start=Math.min(...windowData)-1,range=Math.max(...windowData)-start+1
+ return box(city+' · 三日氣溫預報',wResult?'HTTP 200 · Open-Meteo':'內建範例 · 非實際天氣',`<div class="control">
+ ${Object.keys(points).map(c=>pick('city',c,c,city)).join('')}
+ <label>最高溫門檻 <select id="threshold" onchange="lab.change('limit',this.value)">${Array.from({length:61},(_,t)=>`<option ${t-10===limit?'selected':''} value="${t-10}">${t-10} °C</option>`).join('')}</select></label>
+ ${live('weather','查詢天氣')}${wResult?'<button onclick="lab.change(\'city\',\''+city+'\')">回內建範例</button>':''}</div>
+ <table id="forecast"><thead><tr><th>日期</th><th>最低</th><th class="barcol">當日溫度區間</th><th>最高</th><th>達門檻</th></tr></thead><tbody>
+ ${d.time.map((day,t)=>{let a=d.temperature_2m_min[t],b=d.temperature_2m_max[t];return `<tr class="${b>=limit?'hot':''}"><td>${show(day)}</td><td>${a}°</td><td class="barcol"><span class="bar"><i style="left:${(a-start)*100/range}%;width:${(b-a)*100/range}%"></i></span></td><td>${b}°</td><td>${b>=limit?'✓ 保留':'略過'}</td></tr>`}).join('')}</tbody></table>
+ <div class="attention">最高溫 ≥ ${limit}°C　<b id="summary"></b></div>
+ <p class="mini">換城市會先切回範例。改門檻只重算畫面。台灣時間 · <a href="https://open-meteo.com/" target="_blank" rel="noopener">天氣預報由 Open-Meteo 提供</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，取三天並篩選）。</p>
+ <details class="tips"><summary>看網址與原始 daily 欄位</summary>${endpoint(wURL())}<pre class="sample">${esc(JSON.stringify(d,null,2))}</pre></details>
+ ${N===2?linkBtn('A3','接回之前的 JavaScript →'):''}`,!!wResult,issue.weather)
+}
+
+function capabilities(){
+ const cap=cResult||D.cap
+ const kind=cap.rest?.[0]?.resource?.find(v=>v.type==='Observation')
+ const actions=(kind?.interaction||[]).map(a=>a.code)
+ return box('SMART Health IT · 公開測試站',cResult?'HTTP 200 · 公開站回應':'內建範例 · 精簡能力說明',`<div class="control">${live('cap','讀取能力')}${linkBtn('F2','接著搜尋 →')}</div>${endpoint(base+'/metadata')}
+ ${group([[cap.resourceType,'外層種類'],[cap.fhirVersion,'FHIR 版本'],[actions.includes('search-type')?'有宣告':'未見宣告','Observation · search-type'],[actions.includes('read')?'有宣告':'未見宣告','Observation · read']])}
+ <p class="mini">路徑　rest[0] → resource → type 等於 Observation → interaction → code</p>
+ <p>${esc(actions.join('、')||'第一組 REST 設定未列出 Observation 的互動')}</p>`,!!cResult,issue.cap)
+}
+function subset(){
+ const all=D.bundles[code].entry
+ return {resourceType:'Bundle',type:'searchset',total:3,entry:all.slice(0,count).concat(include?all.slice(count===1?4:3):[])}
+}
+function split(){
+ const result=bResult||subset(),entries=result.entry||[]
+ const matches=[],patients=new Map(),aliases=new Map()
+ for(const e of entries){
+  if(e.search?.mode==='match'&&e.resource?.resourceType==='Observation')matches.push(e.resource)
+  if(e.search?.mode==='include'&&e.resource?.resourceType==='Patient'&&e.resource.id)patients.set('Patient/'+e.resource.id,e.resource)
+ }
+ function alias(key){
+  if(!key||!/^Patient\/[A-Za-z0-9.-]{1,64}$/.test(key))return '未提供相對參照'
+  if(!aliases.has(key))aliases.set(key,'Patient/p'+(aliases.size+1))
+  return aliases.get(key)
+ }
+ matches.forEach(m=>alias(m.subject?.reference))
+ return {result,entries,matches,patients,alias}
+}
+const dataStamp=()=>bResult?'HTTP 200 · SMART 測試站':'內建範例 · 合成量測'
+function search(){
+ const {result,entries,matches,patients}=split()
+ const req=fURL()
+ return box('搜尋 Observation，再看有沒有帶回 Patient',dataStamp(),`<div class="control">
+ ${Object.entries(codes).map(([v,t])=>pick('code',v,t+' '+v,code)).join('')}
+ <label>每頁 <select id="amount" onchange="lab.change('count',this.value)">${[1,2,3].map(t=>`<option value="${t}" ${t===count?'selected':''}>${t} 筆</option>`).join('')}</select></label>
+ <label><input id="include" type="checkbox" ${include?'checked':''} onchange="lab.change('include',this.checked)">一併帶回 Patient</label>${live('search','查詢 FHIR')}</div>
+ ${endpoint(decodeURIComponent(req))}<p class="mini">為了方便閱讀，這裡展開了網址編碼。改條件先看內建範例，按查詢才會連線。只向測試站傳送上面的固定條件。</p>
+ ${group([[entries.length,'本頁全部 entry'],[matches.length,'match · 量測'],[patients.size,'include · 不重複的病人'],[result.total??'未提供','整次搜尋 total']])}
+ <div class="between cluster"><span class="hi"><b>${esc(result.resourceType)} · ${esc(result.type)}</b>　${entries.length?'接著檢查每筆資料。':'這一頁沒有資料。'}</span>
+ <div class="cluster">${bResult?'<button onclick="lab.change(\'demo\',0)">切回內建資料</button>':''}${linkBtn('F3','拆開這份 Bundle →','primary')}</div></div>`,!!bResult,issue.search)
+}
+function brief(e,alias){
+ const item=e.resource||{},type=item.resourceType
+ const z={search:{mode:e.search?.mode??'未標示'},resource:{resourceType:type||'未標示'}}
+ if(type==='Observation'){
+  z.resource.subject={reference:alias(item.subject?.reference)}
+  z.resource.valueQuantity={value:item.valueQuantity?.value??null,unit:item.valueQuantity?.unit??null}
+ }
+ if(type==='Patient')z.resource.id=alias('Patient/'+item.id).split('/')[1]
+ return z
+}
+function inspect(){
+ const {entries,alias,result,matches,patients}=split()
+ if(peek>=entries.length)peek=0
+ const more=(result.link||[]).some(l=>l.relation==='next')
+ const e=entries[peek]
+ return box('每一筆分開看 · '+codes[code],dataStamp(),`<div class="ltwo"><div><div class="control">${entries.map((e,t)=>pick('peek',t,'['+t+'] '+(e.resource?.resourceType==='Observation'?'量測':e.resource?.resourceType==='Patient'?'病人':'其他'),peek)).join('')||'沒有 entry'}</div>
+ <p>${e?`<code>entry[${peek}].search.mode</code> → <b class="hi">${show(e.search?.mode)}</b><br><code>entry[${peek}].resource.resourceType</code> → <b class="hi">${show(e.resource?.resourceType)}</b>`:'空結果不會繼續讀取位置 0。'}</p>
+ <p class="mini">本頁共 ${entries.length} 項，${matches.length} 筆量測、${patients.size} 位可配對的病人。${more?'有下一頁連結，本例只讀這一頁。':'這份回應沒有提供下一頁連結。'}</p>
+ <div class="cluster nextlink">${linkBtn('F2','重新選條件')+linkBtn('F4','把兩種資源配起來 →','primary')}</div></div>
+ <div><small>選取欄位 · ID 已換成代稱</small><pre class="sample">${esc(JSON.stringify(e?brief(e,alias):{},null,2))}</pre></div></div>`,!!bResult,issue.search)
+}
+function join(){
+ const {matches,patients,alias}=split()
+ if(match>=matches.length)match=0
+ const obs=matches[match],ref=obs?.subject?.reference
+ const ready=patients.has(ref),tag=alias(ref)
+ const info=ready?`<code>resourceType → Patient</code><code>id → ${esc(tag.slice(8))}</code>`:'這份回應裡找不到相同的相對參照。'
+ return box('用鍵配對，先後順序不影響結果',dataStamp(),`<div class="control">${matches.map((v,t)=>pick('match',t,'量測 '+(t+1),match)).join('')||'本頁沒有可配對的量測。'}${linkBtn('F2','回 F2 調整條件')}</div>
+ ${obs?`<div class="joinpath"><div class="lbox"><strong>Observation · 量測 ${match+1}</strong><code>subject.reference</code><code>→ ${esc(tag)}</code></div>
+ <b>${ready?'匹配 →':'未配對'}</b><div class="lbox"><strong>這一頁的 Patient</strong>${info}</div></div>
+ <table><thead><tr><th>量測</th><th>數值與單位</th><th>參照代稱</th><th>本頁配對</th></tr></thead><tbody>${matches.map((ob,t)=>`<tr class="${match===t?'hot':''}"><td>${t+1}</td><td>${show(ob.valueQuantity?.value)} ${show(ob.valueQuantity?.unit)}</td><td>${esc(alias(ob.subject?.reference))}</td><td>${patients.has(ob.subject?.reference)?'True':'False'}</td></tr>`).join('')}</tbody></table>`:''}
+ <p class="mini">畫面用同一套代稱取代 ID。只比對 Patient/id 形式。本頁沒有配對的資料，仍可能存在於其他地方。</p>${linkBtn('F5','讀取第一筆量測 →','primary')}`,!!bResult,issue.search)
+}
+function single(){
+ const obs=split().matches[0]
+ const canRead=bResult&&obs&&/^[A-Za-z0-9.-]{1,64}$/.test(obs.id)
+ const data=rResult||(!bResult?obs:null)
+ let view='尚未發出單筆請求'
+ if(data)view=`<b>${show(data.resourceType)}</b>　ID 核對 ${data.id===obs?.id?'True':'False'}　·　status 為 ${show(data.status)}`
+ const cases=['成功時直接取得一份 Observation。','模擬 HTTP 200 · Bundle 仍是 searchset，沒有符合的結果時 entry 可省略。','模擬 HTTP 404 · 指定 ID 的資源找不到，伺服器可能附上 OperationOutcome。']
+ return box('搜尋一頁與讀取一筆',rResult?'HTTP 200 · 單筆已讀取':bResult?'公開站搜尋結果 · 待讀取':'內建範例 · 未發送 GET',`<div class="control">${linkBtn('F2',bResult?'換一筆搜尋':'先去 F2 查詢公開站')}${canRead?live('read','讀取第一筆'):''}</div>
+ <div class="ltwo"><div class="lbox"><strong>search · 搜尋</strong>${endpoint('/Observation?code=…&_count='+count+(include?'&_include=Observation:subject':''))}Bundle → entry → resource</div>
+ <div class="lbox"><strong>read · 單筆讀取</strong>${endpoint('/Observation/{第一筆量測的 id}')}${obs?view:'這頁沒有可讀取的量測。'}</div></div>
+ <p class="mini">公開站讀取會使用搜尋回傳的 Observation.id。網址以代稱顯示。只有 F2 已連線且有可用 ID，才會出現讀取按鈕。</p>
+ <div class="subhead">狀態比較 · 點選範例不發送網路請求</div><div class="cluster">${['讀取成功','搜尋零筆','單筆不存在'].map((s,t)=>pick('sim',t,s,sim)).join('')}</div><p class="attention">${cases[sim]}</p>`,!!rResult,issue.read||issue.search)
+}
+function stage(){
+ if(area.hidden)return
+ $('labstage').innerHTML=[intro,otherSite,weatherStage,weatherStage,capabilities,search,inspect,join,single][N]()
+ if(N===2||N===3)paintDates(wResult||D.weather[city],limit)
+ if(N===2)$('labmain').querySelector('h1').lastChild.textContent='取得'+city+'三天的天氣預報'
+ if(N===5)$('labmain').querySelector('.speech').textContent='先請伺服器找最多 '+count+' 筆'+codes[code]+'量測。'+(include?'這次也請它帶回這些紀錄指向的 Patient。':'這次只要求符合條件的量測。')+'搜尋結果放在 Bundle 裡。先數一數有幾項，再切換「一併帶回 Patient」，比較兩次結果。' 
+}
+function clearSearch(){bResult=null;rResult=null;peek=0;match=0;sim=0;issue.search='';issue.read=''}
+function change(key,v){
+ if(key==='city'){city=v;wResult=null;issue.weather='';revision++}
+ if(key==='limit')limit=Number(v)
+ if(key==='site')chosen=Number(v)
+ if(key==='peek')peek=Number(v)
+ if(key==='match')match=Number(v)
+ if(key==='sim')sim=Number(v)
+ if(['count','include','code','demo'].includes(key)){
+  if(key==='count')count=Number(v)
+  if(key==='include')include=!!v
+  if(key==='code')code=v
+  clearSearch();revision++
+ }
+ stage()
+ if(['city','limit','code','count','include'].includes(key))showCode()
+}
+async function online(type){
+ if(busy)return
+ const current=++revision;busy=type;issue[type]=''
+ const obs=split().matches[0]
+ const dest={cap:base+'/metadata',weather:wURL(),search:fURL(),read:base+'/Observation/'+encodeURIComponent(obs?.id)}[type]
+ if(type==='read'&&(!bResult||!obs||!/^[A-Za-z0-9.-]{1,64}$/.test(obs.id))){busy='';return}
+ if(type==='search')clearSearch()
+ if(type==='read')rResult=null
+ if(type==='weather')wResult=null
+ if(type==='cap')cResult=null
+ stage()
+ try{
+  const out=await fetchJSON(dest)
+  if(current!==revision)return
+  if(out?.resourceType==='OperationOutcome')throw Error('OperationOutcome')
+  if(type==='weather'){
+   const d=out.daily
+   if(!Array.isArray(d?.time)||d.time.length!==3||!['temperature_2m_min','temperature_2m_max'].every(k=>Array.isArray(d[k])&&d[k].length===3&&d[k].every(Number.isFinite)))throw Error('格式')
+   wResult=out
+  }else if(type==='cap'){
+   if(out.resourceType!=='CapabilityStatement'||!Array.isArray(out.rest?.[0]?.resource))throw Error('格式')
+   cResult=out
+  }else if(type==='search'){
+   if(out.resourceType!=='Bundle'||out.type!=='searchset'||!Array.isArray(out.entry??[])||!(out.entry||[]).every(t=>t&&typeof t==='object'))throw Error('格式')
+   bResult=out
+  }else if(type==='read'){
+   if(out.resourceType!=='Observation'||out.id!==obs.id)throw Error('格式')
+   rResult=out
+  }
+ }catch(e){
+  if(current===revision){
+   const why=/^HTTP \d{3}$/.test(e.message)||e.message==='OperationOutcome'?e.message:e.message==='格式'?'回應格式與預期不同':e.name==='TimeoutError'?'連線逾時':'網路或瀏覽器限制'
+   issue[type]=why+'。'+(type==='read'?'未讀到單筆資料。保留原本的搜尋結果。':'已改用內建範例。')+'請先繼續練習，不要重複發送。'
+  }
+ }finally{busy='';stage()}
+}
+document.addEventListener('keydown',e=>{
+ if(area.hidden||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(e.key==='Escape'){exit();return}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();next(e.key==='ArrowLeft'?-1:1)}
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  e.preventDefault();focus(row+(e.key==='ArrowUp'?-1:1))
+  const r=$('labcode').getBoundingClientRect()
+  if(r.top<50||r.top>innerHeight*.35)window.scrollBy(0,r.top-65)
+ }
+})
+return {open,exit,next,invite,change,online,focus,shift:d=>focus(row+d),switchCode,copy}
+})()
+
+
+const extHash=location.hash.slice(1);
+const initial=Number(extHash)
+go(initial>=1&&initial<=27&&Number.isInteger(initial)?initial-1:0)
+if(/^(A[123]|F[1-5]|00)$/.test(extHash))lab.open(extHash)
+</script></body></html>
+
