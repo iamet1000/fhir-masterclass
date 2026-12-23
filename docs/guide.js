@@ -1,4 +1,4 @@
-﻿const codes = decks.map(([name])=>name.match(/[ABC]\d-\d+/)?.[0] || (name.includes("補充")?"B3+":"B3"));
+const codes = decks.map(([name])=>name.match(/[ABC]\d-\d+/)?.[0] || (name.includes("補充")?"B3+":"B3"));
 const slides = window.slides = codes.map(k=>sourcePages[k][1].map(([s])=>s));
 const activities = `B1-2 13 HTML 標題與段落
 B1-2 19 文字強調與註解
@@ -56,15 +56,15 @@ function pageView(i,j,open=false){
  (sourcePages[k][1][j][1]>pics.length||(!s&&!pics.length)?'<small>完整畫面請見原簡報第 '+(j+1)+' 頁。</small>':'')+'</details>';
 }
 function original(i){
- return location.protocol==="file:"?link(sourcePages[codes[i]][0],"開啟本機簡報"):"";
+ return "";
 }
-function deck(i){
+function lectureDeck(i){
  return '<details><summary>'+esc(decks[i][0])+' · '+slides[i].length+' 頁</summary>'+original(i)+join(slides[i],(_,j)=>pageView(i,j))+'</details>';
 }
 function activity(x){
  return '<details><summary><b>'+x.k+'　P.'+x.p+'</b>　'+x.title+'</summary>'+original(x.i)+join(slides[x.i].slice(x.a-1,x.b),(_,j)=>pageView(x.i,x.a-1+j,j===0))+'</details>';
 }
-function lab(){
+function activityIndex(){
  draw('<h1>課堂實作索引</h1><p>依講義整理練習題、示範與專題。展開可看原頁文字與插圖，圖片可點開放大。程式碼縮排、表格與版面請對照原檔。</p><small>僅供閱讀。伺服器回應為上課時的示例，請勿輸入真實個資或金鑰。</small>'+
- join(["B1 網頁基礎","B2 FHIR API","B3 期末專題","A1 Node.js 與 Vue","A2 代理、規範與交易","A3 SMART、CDS Hooks 與 AI","C1 聯測"],group=>'<h2>'+group+'</h2>'+join(activities.filter(x=>x.k.startsWith(group.slice(0,2))),activity)),2);
+ join(["B1 網頁基礎","B2 FHIR API","B3 期末專題","A1 Node.js 與 Vue","A2 代理、規範與交易","A3 SMART、CDS Hooks 與 AI","C1 聯測"],group=>'<h2>'+group+'</h2>'+join(activities.filter(x=>x.k.startsWith(group.slice(0,2))),activity)),9);
 }
